@@ -8,9 +8,14 @@ on:
   pull_request:
     branches: [ "main" ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
       RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -19,6 +24,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+
+      - name: Validate the Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
 
       - name: Check licence headers
         run: python3 scripts/repo/check_headers.py

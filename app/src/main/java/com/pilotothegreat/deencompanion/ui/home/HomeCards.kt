@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -239,6 +240,9 @@ private fun Odometer(text: String, style: TextStyle, modifier: Modifier = Modifi
     }
 }
 
+/** The footprint of a row's icon button, kept for rows that have none so their neighbours line up. */
+private val PrayerControlSlot = 40.dp
+
 @Composable
 fun PrayerTimesCard(
     schedule: PrayerSchedule,
@@ -318,7 +322,11 @@ fun PrayerTimesCard(
                             }
                         }
                     } else {
-                        PrayerGlyph(prayer, dimmed = isPast, modifier = Modifier.size(26.dp))
+                        // Sunrise has no toggle, so it gets the toggle's footprint: the glyph and the
+                        // name line up with the five prayers' above and below it.
+                        Box(Modifier.size(PrayerControlSlot), contentAlignment = Alignment.Center) {
+                            PrayerGlyph(prayer, dimmed = isPast, modifier = Modifier.size(26.dp))
+                        }
                     }
                 },
                 supportingContent = iqama?.let {
@@ -330,6 +338,8 @@ fun PrayerTimesCard(
                             Formatters.time(context, adhan.toLocalTime(), locale),
                             style = if (isNext) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium,
                         )
+                        // Sunrise has no bell; its slot stays, so the times sit in one column.
+                        if (!prayer.isObligatory && notificationsEnabled) Spacer(Modifier.size(PrayerControlSlot))
                         if (prayer.isObligatory && notificationsEnabled) {
                             val isMuted = prayer in muted
                             IconToggleButton(
@@ -357,12 +367,19 @@ fun PrayerTimesCard(
         SegmentedListItem(
             colors = groupedRowColors(),
             shapes = ListItemDefaults.segmentedShapes(rowCount - 1, rowCount),
-            leadingContent = { Icon(Icons.Rounded.NightsStay, contentDescription = null) },
+            leadingContent = {
+                Box(Modifier.size(PrayerControlSlot), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.NightsStay, contentDescription = null)
+                }
+            },
             supportingContent = {
                 Text(stringResource(R.string.middle_of_night_at, Formatters.time(context, schedule.middleOfNight.toLocalTime(), locale)))
             },
             trailingContent = {
-                Text(Formatters.time(context, schedule.lastThirdOfNight.toLocalTime(), locale), style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(Formatters.time(context, schedule.lastThirdOfNight.toLocalTime(), locale), style = MaterialTheme.typography.titleMedium)
+                    if (notificationsEnabled) Spacer(Modifier.size(PrayerControlSlot))
+                }
             },
         ) {
             Text(stringResource(R.string.last_third_of_night), style = MaterialTheme.typography.titleMedium)
