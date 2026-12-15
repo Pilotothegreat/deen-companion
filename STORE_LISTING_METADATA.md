@@ -83,3 +83,7 @@ Both need the `PLAY_SERVICE_ACCOUNT_JSON` repository secret and skip their Play 
 - **Support development:** only the GitHub APK has it. Play rejected the Play build's link to GitHub Sponsors under its payments policy, so `bundlePlay` has no support row at all. The Play build also updates only through Play, never from GitHub.
 - **Testing requirement:** personal developer accounts created after November 2023 must run a closed test with at least 12 testers for 14 days before a new app can go to production.
 - **Contact email:** the Play Console requires a public support email for the listing.
+
+## Reuse notice
+
+Every store listing for Bilal should link to https://github.com/Pilotothegreat/deen-companion and carry the line "Free, ad-free and open source under the GPLv3." The name, icon and branding are reserved; see [NOTICE.md](NOTICE.md). Report a copy that shows ads, asks for payment or hides its source.

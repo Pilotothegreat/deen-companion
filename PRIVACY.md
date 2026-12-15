@@ -84,3 +84,7 @@ If this policy changes, the new version will be published at the address above w
 ## 9. Contact
 
 The developer is **Oman Creative Studio**, publisher of Bilal: Prayer Times & Athkar on Google Play. For questions about this policy or your privacy, open an issue at https://github.com/Pilotothegreat/deen-companion/issues. The app's source code is public at https://github.com/Pilotothegreat/deen-companion.
+
+---
+
+Bilal is free software under the GPLv3 with the additional terms in [NOTICE.md](NOTICE.md). The name, icon and branding belong to Oman Creative Studio. Any app that is not published by Oman Creative Studio and is not a fork that follows those terms is not Bilal, and this policy does not cover it.

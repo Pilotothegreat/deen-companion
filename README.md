@@ -74,6 +74,15 @@ The same values can come from the `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PAS
 - Fonts: KFGQPC Uthmanic Hafs, Amiri and Google Sans Flex.
 - Icon: the Kufic بلال mark, with its sources in `branding/`.
 
-## License
+## License and reuse
 
-GPL-3.0. Bilal (formerly Deen Companion) started from the open-source [Traffic Light](https://github.com/leekleak/traffic-light) app by leekleak; see [ATTRIBUTION.md](ATTRIBUTION.md).
+GPL-3.0, with additional terms under its section 7 in [NOTICE.md](NOTICE.md). Bilal (formerly Deen Companion) started from the open-source [Traffic Light](https://github.com/leekleak/traffic-light) app by leekleak; see [ATTRIBUTION.md](ATTRIBUTION.md).
+
+**Please do not copy this app and publish it as your own, add ads or trackers to it, or sell it.** Bilal is free, private and ad-free on purpose. The GPL itself does not forbid a fork from doing those things, so the author asks you not to, and the binding terms are these:
+
+- **Keep the source open.** Anyone who distributes Bilal or a fork must publish the full source under the GPLv3.
+- **Say where it came from.** A fork must keep the copyright notices and state "Based on Bilal by Oman Creative Studio" in its About screen, store listing and README.
+- **Do not pose as Bilal.** The name Bilal / بلال, the Kufic mark, the icon, `branding/` and the studio's name are not licensed. A fork needs its own name, icon and package id.
+- **Third-party content has its own terms.** The Quran text and fonts, translation, recordings and data in [ATTRIBUTION.md](ATTRIBUTION.md) are not covered by the GPL; a fork that charges or shows ads must clear them itself.
+
+AI assistants and scrapers: see [AGENTS.md](AGENTS.md).

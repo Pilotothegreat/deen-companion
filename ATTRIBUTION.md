@@ -4,7 +4,9 @@
 
 Bilal (formerly Deen Companion) started as a fork of [Traffic Light](https://github.com/leekleak/traffic-light), a privacy-focused network usage tracker by [leekleak](https://github.com/leekleak), licensed under the GNU General Public License v3.0. Thanks to its author for the original Jetpack Compose foundation.
 
-Traffic Light is licensed under the GPLv3, so Bilal is distributed under the same license (see [LICENSE](LICENSE)).
+Traffic Light is licensed under the GPLv3, so Bilal is distributed under the same license (see [LICENSE](LICENSE)), with the additional terms in [NOTICE.md](NOTICE.md). The credit works in both directions: anyone who builds on Bilal owes Traffic Light and Bilal the same credit.
+
+Everything below is third-party material with its own terms. The GPL does not cover it, and a fork that sells the app or shows ads must clear each source itself.
 
 ## Content and assets
 

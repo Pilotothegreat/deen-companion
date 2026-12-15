@@ -25,4 +25,6 @@ Thank you for helping improve Bilal. Bug reports, translations and pull requests
 
 ## License
 
-Bilal is licensed under the GNU General Public License v3.0. By contributing, you agree that your contribution is licensed under the same terms.
+Bilal is licensed under the GNU General Public License v3.0 with the additional terms in [NOTICE.md](NOTICE.md). By contributing, you agree that your contribution is licensed under the same terms, and that the name, icon and branding stay with Oman Creative Studio.
+
+Bilal has no ads, no trackers and no paywall, and a contribution that adds any of them will not be merged.
