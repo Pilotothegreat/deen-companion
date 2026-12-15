@@ -13,7 +13,7 @@ A private, offline-first Islamic companion for Android, in English and Arabic: p
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="19%" alt="Hadith collections">
 </p>
 
-Version 2.5.0 · Android 8.0 (API 26) and newer · [Releases](https://github.com/Pilotothegreat/deen-companion/releases)
+Android 8.0 (API 26) and newer · [Latest release](https://github.com/Pilotothegreat/deen-companion/releases/latest)
 
 ## What it does
 
