@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Reusing or forking Bilal
+  - name: Reusing Bilal, or asking for permission
     url: https://github.com/Pilotothegreat/deen-companion/blob/main/NOTICE.md
-    about: Read the licence and additional terms first. A fork keeps the attribution, publishes its source under the GPLv3 and uses its own name and icon. Ask in an issue before using the Bilal name, icon or branding.
+    about: Bilal is for non-commercial use only. Read the licence and additional terms first. Forking it or publishing anything built on it, selling it, ads, and using the Bilal name, icon or branding all need written permission first, which you can ask for in an issue.

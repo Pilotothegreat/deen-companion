@@ -23,8 +23,8 @@ Thank you for helping improve Bilal. Bug reports, translations and pull requests
 - Keep each pull request focused on one change and describe what it does and how you tested it.
 - Make sure CI (lint, unit tests and both builds) passes.
 
-## License
+## Licence
 
-Bilal is licensed under the GNU General Public License v3.0 with the additional terms in [NOTICE.md](NOTICE.md). By contributing, you agree that your contribution is licensed under the same terms, and that the name, icon and branding stay with Oman Creative Studio.
+Bilal is licensed under the PolyForm Noncommercial License 1.0.0 with the additional terms in [NOTICE.md](NOTICE.md). By contributing you confirm the work is your own, you license it under the same terms, and you give Oman Creative Studio the right to use and relicense it, including commercially (NOTICE.md section 4). The name, icon and branding stay with Oman Creative Studio.
 
 Bilal has no ads, no trackers and no paywall, and a contribution that adds any of them will not be merged.

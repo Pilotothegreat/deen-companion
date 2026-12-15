@@ -1,3 +1,5 @@
+// Bilal · بلال. Source-available for non-commercial use only. See LICENSE and NOTICE.md. Keep this notice.
+// Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.
 pluginManagement {
     repositories {
         google {
@@ -16,7 +18,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven(url = "https://jitpack.io")
     }
 }
 
