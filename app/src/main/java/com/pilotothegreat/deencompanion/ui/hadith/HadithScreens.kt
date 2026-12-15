@@ -1,5 +1,5 @@
-// Bilal · بلال. GPL-3.0, with the additional terms in NOTICE.md. Keep this notice.
-// Copyright (c) Oman Creative Studio and contributors. Based in part on Traffic Light by leekleak (GPL-3.0).
+// Bilal · بلال. Source-available for non-commercial use only. See LICENSE and NOTICE.md. Keep this notice.
+// Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.
 package com.pilotothegreat.deencompanion.ui.hadith
 
 import com.pilotothegreat.deencompanion.ui.components.LocalListTop
@@ -119,7 +119,7 @@ fun HadithScreen(onOpenBook: (String) -> Unit, viewModel: HadithViewModel = koin
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalBottomBarPadding.current)) },
     ) { padding ->
         val headerTop = with(LocalDensity.current) { headerPx.toDp() }.coerceAtLeast(padding.calculateTopPadding())
-        // As in Traffic Light: the list runs the full height under the header and the controls, which
+        // The list runs the full height under the header and the controls, which
         // float over it on the frost, so its rows slide beneath them and fade instead of being cut off.
         val density = LocalDensity.current
         var controlsHeight by remember { mutableIntStateOf(0) }

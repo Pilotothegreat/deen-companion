@@ -7,10 +7,10 @@
 import subprocess, sys, pathlib
 
 HEADER = (
-    "// Bilal · بلال. GPL-3.0, with the additional terms in NOTICE.md. Keep this notice.\n"
-    "// Copyright (c) Oman Creative Studio and contributors. Based in part on Traffic Light by leekleak (GPL-3.0).\n"
+    "// Bilal · بلال. Source-available for non-commercial use only. See LICENSE and NOTICE.md. Keep this notice.\n"
+    "// Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.\n"
 )
-MARK = "NOTICE.md. Keep this notice."
+MARK = "Source-available for non-commercial use only."
 
 root = pathlib.Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
 files = [root / f for f in subprocess.check_output(["git", "ls-files", "*.kt", "*.kts"], cwd=root, text=True).split()]

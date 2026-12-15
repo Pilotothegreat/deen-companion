@@ -1,7 +1,7 @@
 # Bilal · بلال
 
 [![Android CI](https://github.com/Pilotothegreat/deen-companion/actions/workflows/android.yml/badge.svg)](https://github.com/Pilotothegreat/deen-companion/actions/workflows/android.yml)
-[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![Licence: PolyForm Noncommercial](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-orange.svg)](LICENSE)
 
 A private, offline-first Islamic companion for Android, in English and Arabic: prayer times and the adhan, the Madinah mushaf with recitation, athkar, hadith, Qibla and a Khatma plan. No accounts, no ads, no tracking. Built with Jetpack Compose and Material 3 Expressive.
 
@@ -96,7 +96,7 @@ The same values can come from the `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PAS
 
 | File | What it is |
 | --- | --- |
-| [NOTICE.md](NOTICE.md) | Licence, additional terms and the author's request about reuse |
+| [LICENSE](LICENSE), [NOTICE.md](NOTICE.md) | The licence, the additional terms and how to ask for permission |
 | [ATTRIBUTION.md](ATTRIBUTION.md) | Credits and the terms of every text, font, recording and data source |
 | [PRIVACY.md](PRIVACY.md) | Every network request, permission and what is stored |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to build, what a pull request needs |
@@ -105,15 +105,12 @@ The same values can come from the `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PAS
 | [docs/store-listing.md](docs/store-listing.md) | Play Store listing and release checklist |
 | [docs/audits/](docs/audits) | Post-release audits |
 
-## License and reuse
+## Licence and reuse
 
-GPL-3.0, with additional terms under its section 7 in [NOTICE.md](NOTICE.md). Bilal (formerly Deen Companion) started from the open-source [Traffic Light](https://github.com/leekleak/traffic-light) app by leekleak; see [ATTRIBUTION.md](ATTRIBUTION.md).
+Bilal's source is public so you can read it, learn from it and use it for **non-commercial** purposes, under the [PolyForm Noncommercial License 1.0.0](LICENSE) with the additional terms in [NOTICE.md](NOTICE.md). It is not open source in the OSI sense.
 
-**Please do not copy this app and publish it as your own, add ads or trackers to it, or sell it.** Bilal is free, private and ad-free on purpose. The GPL itself does not forbid a fork from doing those things, so the author asks you not to, and the binding terms are these:
+**Not allowed without written permission:** selling it or charging for it, showing ads or adding trackers, bundling it into a paid product, publishing a fork, copy or anything built on it (a public repository, a store listing, a website), using the name Bilal / بلال or its icon and branding, and passing it off as your own. Copies that are shared must keep the licence, the `Required Notice` line and the credit "Based on Bilal by Oman Creative Studio".
 
-- **Keep the source open.** Anyone who distributes Bilal or a fork must publish the full source under the GPLv3.
-- **Say where it came from.** A fork must keep the copyright notices and state "Based on Bilal by Oman Creative Studio" in its About screen, store listing and README.
-- **Do not pose as Bilal.** The name Bilal / بلال, the Kufic mark, the icon, `branding/` and the studio's name are not licensed. A fork needs its own name, icon and package id.
-- **Third-party content has its own terms.** The Quran text and fonts, translation, recordings and data in [ATTRIBUTION.md](ATTRIBUTION.md) are not covered by the GPL; a fork that charges or shows ads must clear them itself.
+**Allowed:** reading it, building it for yourself and studying it, within the terms above. **Ask first:** if you want to fork it or publish anything that grows out of it, open an issue and wait for written permission. Anything built on Bilal must link back here and keep the credit.
 
-AI assistants and scrapers: see [AGENTS.md](AGENTS.md).
+Releases up to 2.4.2 were published under the GPLv3 and stay available under it; see [NOTICE.md](NOTICE.md) section 3. Third-party text, fonts, recordings and data have their own terms in [ATTRIBUTION.md](ATTRIBUTION.md). AI assistants and scrapers: see [AGENTS.md](AGENTS.md).

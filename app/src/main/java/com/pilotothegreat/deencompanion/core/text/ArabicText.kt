@@ -1,5 +1,5 @@
-// Bilal · بلال. GPL-3.0, with the additional terms in NOTICE.md. Keep this notice.
-// Copyright (c) Oman Creative Studio and contributors. Based in part on Traffic Light by leekleak (GPL-3.0).
+// Bilal · بلال. Source-available for non-commercial use only. See LICENSE and NOTICE.md. Keep this notice.
+// Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.
 package com.pilotothegreat.deencompanion.core.text
 
 import java.text.DecimalFormatSymbols

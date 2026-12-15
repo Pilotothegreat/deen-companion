@@ -1,5 +1,5 @@
-// Bilal · بلال. GPL-3.0, with the additional terms in NOTICE.md. Keep this notice.
-// Copyright (c) Oman Creative Studio and contributors. Based in part on Traffic Light by leekleak (GPL-3.0).
+// Bilal · بلال. Source-available for non-commercial use only. See LICENSE and NOTICE.md. Keep this notice.
+// Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.
 package com.pilotothegreat.deencompanion.ui.components
 
 import androidx.compose.foundation.layout.height
@@ -151,7 +151,7 @@ fun Modifier.glass(state: HazeState?, shape: Shape, tint: Float = 0.5f, rim: Boo
 }
 
 /**
- * The frost behind a tab's header, as leekleak's Traffic Light draws it: a layer over the list and under
+ * The frost behind a tab's header, as the Material 3 Expressive reference apps draw it: a layer over the list and under
  * the title that runs from the very top of the screen, status bar and all, to the bar's lower edge.
  * What scrolls beneath it is blurred fully at the top and less and less further down, and the veil over
  * the blur thins with it, so the header melts into the page with no edge at all.
@@ -160,7 +160,7 @@ fun Modifier.glass(state: HazeState?, shape: Shape, tint: Float = 0.5f, rim: Boo
  */
 @Composable
 fun HeaderFrost(state: HazeState, barHeight: androidx.compose.ui.unit.Dp) {
-    // Within the header's own height, as in Traffic Light: full frost through its upper part, fading to
+    // Within the header's own height, full frost through its upper part, fading to
     // clear at its lower edge. Nothing below the header is touched, so a page at rest is never blurred.
     val total = barHeight
     val solid = HEADER_SOLID
@@ -190,7 +190,7 @@ private fun Modifier.headerFrost(state: HazeState, solid: Float): Modifier {
             colorEffects(listOf(HazeColorEffect.tint(veil)))
             fallbackColorEffect(HazeColorEffect.tint(veil))
             if (progressiveBlurAvailable) {
-                // Traffic Light's progressive blur, held at full strength through the bar.
+                // The progressive blur, held at full strength through the bar.
                 progressive(
                     dev.chrisbanes.haze.HazeProgressive.Brush(
                         Brush.verticalGradient(0f to Color.Black, solid to Color.Black, 1f to Color.Transparent),

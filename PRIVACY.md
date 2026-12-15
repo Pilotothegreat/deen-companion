@@ -87,4 +87,4 @@ The developer is **Oman Creative Studio**, publisher of Bilal: Prayer Times & At
 
 ---
 
-Bilal is free software under the GPLv3 with the additional terms in [NOTICE.md](NOTICE.md). The name, icon and branding belong to Oman Creative Studio. Any app that is not published by Oman Creative Studio and is not a fork that follows those terms is not Bilal, and this policy does not cover it.
+Bilal's source is public for non-commercial use under the licence and additional terms in [NOTICE.md](NOTICE.md). The name, icon and branding belong to Oman Creative Studio. An app that is not published by Oman Creative Studio is not Bilal, and this policy does not cover it.

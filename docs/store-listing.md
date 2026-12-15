@@ -86,4 +86,4 @@ Both need the `PLAY_SERVICE_ACCOUNT_JSON` repository secret and skip their Play 
 
 ## Reuse notice
 
-Every store listing for Bilal should link to https://github.com/Pilotothegreat/deen-companion and carry the line "Free, ad-free and open source under the GPLv3." The name, icon and branding are reserved; see [NOTICE.md](../NOTICE.md). Report a copy that shows ads, asks for payment or hides its source.
+Every store listing for Bilal should link to https://github.com/Pilotothegreat/deen-companion and carry the line "Free and ad-free. Source available for non-commercial use." The name, icon and branding are reserved; see [NOTICE.md](../NOTICE.md). Report a copy that shows ads, asks for payment or hides its source.

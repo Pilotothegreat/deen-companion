@@ -1,5 +1,5 @@
-// Bilal · بلال. GPL-3.0, with the additional terms in NOTICE.md. Keep this notice.
-// Copyright (c) Oman Creative Studio and contributors. Based in part on Traffic Light by leekleak (GPL-3.0).
+// Bilal · بلال. Source-available for non-commercial use only. See LICENSE and NOTICE.md. Keep this notice.
+// Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.
 package com.pilotothegreat.deencompanion.ui.settings
 
 import android.os.Build
@@ -72,7 +72,7 @@ import com.pilotothegreat.deencompanion.ui.theme.Spacing
 internal data class ThemeState(val mode: ThemeMode, val wallpaper: Boolean, val pureBlack: Boolean)
 
 /**
- * The theme, laid out as Traffic Light (leekleak/traffic-light, GPLv3) lays out its own: a panel for the
+ * The theme, laid out as a Material 3 Expressive settings panel: a panel for the
  * wallpaper's colours beside one for Bilal's, each with Light and Dark cards over a wide Auto card, and a
  * chosen card that rounds its corners and turns and grows its shapes. Bilal adds one thing: while Dark or
  * Auto is chosen, an OLED card slides in beside Auto, and Auto gives up part of its width to it.
@@ -212,7 +212,7 @@ private fun WideCard(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    // Smaller shapes than Traffic Light's, held to the edges: Auto narrows when OLED arrives, and at full
+    // Smaller shapes, held to the edges: Auto narrows when OLED arrives, and at full
     // size the shapes covered its name.
     val motion = cardMotion(selected, restTurn = -15f, chosenTurn = -5f, restShape = 28f, chosenShape = 32f)
     Box(

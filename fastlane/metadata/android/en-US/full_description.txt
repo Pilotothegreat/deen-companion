@@ -33,4 +33,4 @@ AND MORE
 • Material 3 Expressive design with dynamic colour and light, dark and pure-black themes
 • English and Arabic, with a full right-to-left layout
 
-Your location and settings stay on your device. Bilal is free and open source (GPL-3.0).
+Your location and settings stay on your device. Bilal is free and ad-free, and its source is public for non-commercial use.
