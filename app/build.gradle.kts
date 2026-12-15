@@ -34,7 +34,12 @@ fun signingValue(property: String, env: String): String? =
 
 android {
     namespace = "com.pilotothegreat.deencompanion"
-    compileSdk = 37
+    // 37.2 (Android 17 QPR2): the liquid-glass library is built against it. Gradle fetches the platform itself, here and in CI.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.pilotothegreat.deencompanion"
