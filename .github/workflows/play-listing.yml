@@ -22,7 +22,7 @@ jobs:
         if: env.PLAY_SERVICE_ACCOUNT_JSON == ''
         run: echo "::notice::Skipped. Add the PLAY_SERVICE_ACCOUNT_JSON repository secret to push the listing to Google Play."
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: env.PLAY_SERVICE_ACCOUNT_JSON != ''
 
       - name: Set up Ruby for fastlane
