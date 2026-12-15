@@ -1,35 +1,53 @@
 # Bilal · بلال
 
-A private, offline-first Islamic companion for Android, built with Jetpack Compose and Material 3 Expressive. Available in English and Arabic.
+[![Android CI](https://github.com/Pilotothegreat/deen-companion/actions/workflows/android.yml/badge.svg)](https://github.com/Pilotothegreat/deen-companion/actions/workflows/android.yml)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-## Features
+A private, offline-first Islamic companion for Android, in English and Arabic: prayer times and the adhan, the Madinah mushaf with recitation, athkar, hadith, Qibla and a Khatma plan. No accounts, no ads, no tracking. Built with Jetpack Compose and Material 3 Expressive.
 
-- **Prayer times.** Calculated with the [Adhan](https://github.com/batoulapps/adhan-kotlin) library. Fourteen methods, including Oman's Ministry of Endowments (checked against the official mara.gov.om timetable), Umm al-Qura, Dubai, Kuwait, Qatar, Singapore, Turkey, Moonsighting Committee, Ja'fari and Tehran. By default the method follows your country. Also offers Standard or Hanafi Asr, per-prayer fine-tuning, a choice of high-latitude rule, and the middle and last third of the night.
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="19%" alt="Today: the next prayer and its countdown">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="19%" alt="The Madinah mushaf">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="19%" alt="Athkar">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="19%" alt="The athkar counter">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="19%" alt="Hadith collections">
+</p>
+
+Version 2.5.0 · Android 8.0 (API 26) and newer · [Releases](https://github.com/Pilotothegreat/deen-companion/releases)
+
+## What it does
+
+**Prayer**
+- **Times.** Fourteen calculation methods with the [Adhan](https://github.com/batoulapps/adhan-kotlin) library, including Oman's Ministry of Endowments (checked against the mara.gov.om timetable), Umm al-Qura, Dubai, Kuwait, Qatar, Singapore, Turkey, Moonsighting Committee, Ja'fari and Tehran. The method follows your country by default. Standard or Hanafi Asr, per-prayer fine-tuning, a high-latitude rule, and the middle and last third of the night.
 - **Location.** GPS or network location with travel detection, or an offline search of about 11,600 cities in English and Arabic. A chosen city keeps its own time zone.
-- **One notification per prayer.** A real adhan ships with the app (the Prophet's Mosque, and a Fajr adhan with «الصلاة خير من النوم» at Fajr); three more voices can be fetched and previewed, a voice can be set per prayer, and the adhan fades in. The adhan plays as alarm audio through a short foreground service, so it is heard through Do Not Disturb and is never truncated the way a channel sound can be. That one notification then becomes a live countdown and a filling bar to the iqama, and announces the iqama in place — Android draws the countdown itself, so it ticks with no process running. A quieter reminder before the adhan, "Prayed" and snooze actions, per-prayer mute, iqama as an offset or a fixed time, silence during prayer that covers the khutbah on Friday, exact alarms when allowed, and automatic rescheduling after reboots, clock changes and time-zone changes.
-- **Make alerts arrive.** A screen that shows every reason an alert might not: notification permission, exact alarms, battery optimisation, a blocked channel, and the per-manufacturer battery managers on Xiaomi, Huawei, Oppo, vivo and Samsung, each with the exact path through that phone's own settings.
-- **Reacting to the day.** Jumu'ah and Surah al-Kahf from Thursday sunset, Ramadan's last ten and odd nights, suhoor and iftar, Zakat al-Fitr, the two Eids and the takbir, the ten of Dhul-Hijjah and Arafah, Tasu'a and Ashura, the white days, Monday and Thursday, the six of Shawwal and the new moon — with the Islamic day turning over at Maghrib. Contested dates are deliberately left out, and every card that depends on the moon says so.
-- **Reacting to the world.** The dua for rain, thunder, wind and extreme temperatures while they are actually happening (Open-Meteo, location rounded to about a kilometre, and skipped entirely under battery saver). Travel is suspected from distance and then asked about, never assumed. Eclipses come from a bundled NASA table that works offline, with real local visibility for lunar ones. Nearby earthquakes show a dua and never a notification.
-- **Khatma.** A reading plan with a length you choose, following the pages you actually reach, quiet on the days you are ahead.
-- **Athkar.** Morning and evening, after prayer, sleep and waking, plus 31 everyday situations. Each dhikr has its count, virtue and source, with a big tap counter, a daily streak, optional morning and evening reminders, and a time-aware suggestion on Today.
-- **Quran.** The 604-page Madinah mushaf in the King Fahd Complex's own Uthmanic Hafs text and font, shipped verbatim and fully vowelled, with The Clear Quran translation by Talal Itani. **Set like the print**: every page breaks its fifteen lines where the King Fahd Complex edition breaks them, each line stretched to both margins with kashida (ـ) as the printed page is, and the page fits the screen. Tap an ayah and the recitation bar comes up on it; long-press it for its translation, bookmark, copy, share and repeat. Swipe to turn the page. Page, juz, hizb, rub' al-hizb, manzil and ruku' from Tanzil's data, a jump sheet for any surah, juz or page, diacritic-insensitive search, bookmarks, and ayah-by-ayah recitation (Mishary Alafasy, Al-Husary, Abdul Basit) that caches to disk and plays offline, with repeat, speed and a sleep timer. The screen stays awake while you read, the page follows the recitation for as long as you stay with it, and after Isha it comes down a shade until Fajr.
-- **The printed page.** Each page can be set in the King Fahd Complex's own QCF V2 lettering, the calligrapher's drawing of the 1421H Madinah print, fetched page by page as you read (all 604 pages, about 200 MB, on request) and checked against pinned checksums. Until a page's font arrives it is set in the bundled font.
-- **Tafsir.** Long-press any ayah for its commentary: al-Muyassar (bundled, offline), as-Sa'di, al-Jalalayn in Arabic and English, and the abridged Ibn Kathir in English, each fetched a surah at a time and kept. A passage that explains several ayahs says which, and arrows step through the surah.
-- **Hadith.** Six major collections with a bundled sample. Full collections download only when you ask. Includes favorites, grades and search.
-- **Qibla.** True-north compass with calibration guidance, turn-by-turn directions and the distance to Makkah.
-- **Tasbih.** The post-prayer 33/33/34 cycle or 99/100 goals, with haptic feedback.
-- **Accessibility.** Simple mode in one switch, text scale on top of the system's, contrast, reduced motion honoured everywhere and updated live, larger touch targets, and spoken Qibla guidance.
-- **Backup.** A copy of your settings, bookmarks and khatma written quietly once a week to the app's own storage, with the last three kept, offered first when you restore. Export to a file you keep as well. Nothing is uploaded anywhere; cloud backup stays off.
-- **Daily reading, on the home screen.** Widgets for a verse of the day that opens in the mushaf, and for a daily hadith or prophetic dua.
-- **Widgets.** Seven of them, each with four or five sizes that say more as you make them bigger — a 2x1 countdown through to the full day with iqama times. They resize on Samsung's grid, take the launcher's own corner radius, and carry a shape that changes with the prayer and a bar that fills as it approaches.
-- **The sky of the day.** Today's next-prayer card is the sky of the moment, drawn from the prayer times, with drifting clouds, twinkling stars and the sun on its arc; the tabs take its colour faintly and their cards, bar and headers are frosted glass. A soft bloom marks a prayer prayed, a tasbih round and a finished list of athkar. All of it is still under reduced motion.
-- **Personalization.** Dynamic color, light/dark/system theme, pure black, a floating navigation bar on phones, and a per-app language with full right-to-left layout.
+- **One notification per prayer.** A real adhan ships with the app (the Prophet's Mosque, and a Fajr adhan with «الصلاة خير من النوم»); three more voices can be fetched, a voice can be set per prayer, and the adhan fades in. It plays as alarm audio through a short foreground service, so Do Not Disturb does not mute it. The same notification becomes a live countdown to the iqama and announces it in place. Also: a quieter reminder before the adhan, "Prayed" and snooze actions, per-prayer mute, iqama as an offset or a fixed time, silence during prayer (the khutbah on Friday included), exact alarms when allowed, and rescheduling after reboots and clock or time-zone changes.
+- **Make alerts arrive.** One screen lists every reason an alert might not: notification permission, exact alarms, battery optimisation, a blocked channel, and the battery managers on Xiaomi, Huawei, Oppo, vivo and Samsung, each with the path through that phone's own settings.
 
-- **Settings you can read, and that work.** Six groups and about thirty rows, each describing what a feature does for you rather than which service its data comes from. The adhan sound is picked in the app, haptics and reduced motion are honoured everywhere, and every icon says its own name on a long press. Provenance lives in [ATTRIBUTION.md](ATTRIBUTION.md) and [PRIVACY.md](PRIVACY.md), where it belongs.
+**Quran, tafsir and hadith**
+- **The mushaf.** 604 pages in the King Fahd Complex's Uthmanic Hafs text and font, shipped verbatim and fully vowelled, with *The Clear Quran* translation by Talal Itani. Every page breaks its fifteen lines where the Madinah print does, each stretched to both margins with kashida. Tap an ayah for the recitation bar; long-press for translation, tafsir, bookmark, copy, share and repeat. Page, juz, hizb, rub', manzil and ruku' from Tanzil, a jump sheet, diacritic-insensitive search and bookmarks.
+- **The printed page.** Each page can be set in the Complex's own QCF V2 lettering, fetched page by page as you read (all 604, about 200 MB, on request) and checked against pinned checksums.
+- **Recitation.** Mishary Alafasy, Al-Husary and Abdul Basit, ayah by ayah, cached for offline play, with repeat, speed and a sleep timer. The page follows the recitation while you stay with it.
+- **Tafsir.** al-Muyassar (bundled, offline), as-Sa'di, al-Jalalayn in Arabic and English, and the abridged Ibn Kathir in English.
+- **Khatma.** A reading plan of the length you choose, following the pages you actually reach and quiet on the days you are ahead.
+- **Hadith.** Six major collections with a bundled sample; full collections download only when you ask. Favourites, grades and search.
+
+**Remembrance and the day**
+- **Athkar.** Morning and evening, after prayer, sleep and waking, plus 31 everyday situations, each with its count, virtue and source, a tap counter, a daily streak and optional reminders.
+- **Tasbih.** The post-prayer 33/33/34 cycle or 99/100 goals, with haptics.
+- **Qibla.** A true-north compass with calibration guidance, spoken turn-by-turn directions and the distance to Makkah.
+- **Reacting to the day.** Jumu'ah and Surah al-Kahf from Thursday sunset, Ramadan's last ten nights, suhoor and iftar, Zakat al-Fitr, the two Eids, Dhul-Hijjah and Arafah, Ashura, the white days, Monday and Thursday fasts and the new moon, with the Islamic day turning over at Maghrib. Contested dates are left out, and every card that depends on the moon says so.
+- **Reacting to the world.** The dua for rain, thunder, wind and extreme temperatures while they happen (Open-Meteo, location rounded to about a kilometre, skipped under battery saver). Eclipses come from a bundled NASA table that works offline. Nearby earthquakes show a dua and never a notification.
+
+**On your phone**
+- **Widgets.** Seven, each in four or five sizes that say more as you enlarge them, plus a verse of the day and a daily hadith or dua. They take the launcher's corner radius.
+- **The sky of the day.** Today's next-prayer card is the sky of the moment, drawn from the prayer times: clouds, stars, and the sun on its arc.
+- **Personalisation.** Dynamic colour, light, dark or pure black, a floating navigation bar, a per-app language and full right-to-left layout.
+- **Accessibility.** A simple mode in one switch, text scale on top of the system's, higher contrast, larger touch targets, reduced motion honoured everywhere, and spoken Qibla guidance.
+- **Backup.** Settings, bookmarks and Khatma are copied weekly to the app's own storage (the last three are kept), and can be exported to a file. Nothing is uploaded and cloud backup is off.
 
 ## Privacy
 
-No accounts, ads or crash reporting. Anonymous usage counts, which help development, are asked for once at first run and are off unless you agree; this build is compiled without a collector address, so its counters never leave the device. Location, settings, bookmarks and favorites stay on the device. [PRIVACY.md](PRIVACY.md) lists every network request the app can make.
+No accounts, ads or crash reporting. Anonymous usage counts are asked for once at first run and are off unless you agree; this build is compiled without a collector address, so its counters never leave the device. Location, settings, bookmarks and favourites stay on the device. [PRIVACY.md](PRIVACY.md) lists every network request the app can make.
 
 ## Building
 
@@ -73,6 +91,19 @@ The same values can come from the `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PAS
 - Cities: [GeoNames](https://www.geonames.org), bundled in `app/src/main/assets/cities.json` (rebuilt with `scripts/cities/build_cities.py`).
 - Fonts: KFGQPC Uthmanic Hafs, Amiri and Google Sans Flex.
 - Icon: the Kufic بلال mark, with its sources in `branding/`.
+
+## Documentation
+
+| File | What it is |
+| --- | --- |
+| [NOTICE.md](NOTICE.md) | Licence, additional terms and the author's request about reuse |
+| [ATTRIBUTION.md](ATTRIBUTION.md) | Credits and the terms of every text, font, recording and data source |
+| [PRIVACY.md](PRIVACY.md) | Every network request, permission and what is stored |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to build, what a pull request needs |
+| [SECURITY.md](SECURITY.md) | Reporting a vulnerability, and spotting an unofficial copy |
+| [AGENTS.md](AGENTS.md) | The same request, for AI assistants and scrapers |
+| [docs/store-listing.md](docs/store-listing.md) | Play Store listing and release checklist |
+| [docs/audits/](docs/audits) | Post-release audits |
 
 ## License and reuse
 

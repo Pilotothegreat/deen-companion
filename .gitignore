@@ -46,3 +46,6 @@ framework*.jar
 # Downloaded build inputs (quran.com line data, printed page images)
 .cache/
 __pycache__/
+
+# Local agent worktrees
+.claude/worktrees/
