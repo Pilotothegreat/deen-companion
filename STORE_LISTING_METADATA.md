@@ -116,3 +116,7 @@ Assalamu Alaikum. **Deen Companion** is an elegant, modern, privacy-focused Isla
 - **تعزيز إمكانية الوصول وTalkBack**: أوصاف صوتية مخصصة باللغتين العربية والإنجليزية لجميع الأزرار وعناصر التحكم.
 - **دعم لغات اليمين إلى اليسار (RTL)**: توافق كامل مع اللغات العربية، الفارسية، الأردية، الكردية، وغيرها.
 - **تحسين استقرار الشبكة والبطارية**: ترقية كفاءة الاتصال وتنبيهات الأذان والإقامة.
+
+## Reuse notice
+
+Every store listing for Bilal should link to https://github.com/Pilotothegreat/deen-companion and carry the line "Free, ad-free and open source under the GPLv3." The name, icon and branding are reserved; see [NOTICE.md](NOTICE.md). Report a copy that shows ads, asks for payment or hides its source.

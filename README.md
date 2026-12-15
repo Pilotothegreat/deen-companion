@@ -50,3 +50,16 @@ Deen Companion is designed to be fully privacy-respecting and run completely off
 ## Attribution & Credits
 
 Deen Companion is an open-source project based on the UI/UX structures and preferences engine of the privacy-centric network usage tracker [Traffic Light](https://github.com/leekleak/traffic-light) by [leekleak](https://github.com/leekleak). For licensing and credits details, please refer to [ATTRIBUTION.md](ATTRIBUTION.md).
+
+## License and reuse
+
+GPL-3.0, with additional terms under its section 7 in [NOTICE.md](NOTICE.md).
+
+**Please do not copy this app and publish it as your own, add ads or trackers to it, or sell it.** Bilal is free, private and ad-free on purpose. The GPL itself does not forbid a fork from doing those things, so the author asks you not to, and the binding terms are these:
+
+- **Keep the source open.** Anyone who distributes Bilal or a fork must publish the full source under the GPLv3.
+- **Say where it came from.** A fork must keep the copyright notices and state "Based on Bilal by Oman Creative Studio" in its About screen, store listing and README.
+- **Do not pose as Bilal.** The name Bilal / بلال, the Kufic mark, the icon, `branding/` and the studio's name are not licensed. A fork needs its own name, icon and package id.
+- **Third-party content has its own terms.** The Quran text and fonts, translation, recordings and data in [ATTRIBUTION.md](ATTRIBUTION.md) are not covered by the GPL; a fork that charges or shows ads must clear them itself.
+
+AI assistants and scrapers: see [AGENTS.md](AGENTS.md).
