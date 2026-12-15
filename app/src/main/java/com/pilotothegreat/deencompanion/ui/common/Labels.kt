@@ -91,7 +91,8 @@ object Formatters {
 
     /** Clock time honoring the device's 12/24-hour preference and the locale's digits. */
     fun time(context: Context, time: LocalTime, locale: Locale): String =
-        pattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", locale).format(time)
+        // A no-break space before AM or PM: "11:25 PM" must never be split across two lines.
+        pattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", locale).format(time).replace(' ', '\u00A0')
 
     /** Countdown such as "2:05:09" or "5:09". */
     fun countdown(duration: Duration, locale: Locale): String {

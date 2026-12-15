@@ -373,8 +373,12 @@ fun HomeScreen(
     }
 }
 
+/**
+ * The date shares a line with the place, and the place is the part that gets cut when the line is too long, so
+ * English uses the short weekday and month ("Wed, 16 Dec · Muscat, Oman"). Arabic words are short enough in full.
+ */
 private fun gregorianDate(locale: Locale, date: LocalDate): String =
-    Formatters.pattern(if (locale.language == "ar") "EEEE، d MMMM" else "EEEE, d MMMM", locale).format(date)
+    Formatters.pattern(if (locale.language == "ar") "EEEE، d MMMM" else "EEE, d MMM", locale).format(date)
 
 /** The date and the place under the Hijri date, pressed to choose another place; its pin morphs as it is pressed. */
 @Composable

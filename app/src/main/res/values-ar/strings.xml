@@ -119,7 +119,7 @@
     <string name="tasbih_dhikr_lailahaillallah">لا إله إلا الله</string>
 
     <!-- Quran -->
-    <string name="search_quran_hint">آية الكرسي، ٢:٢٥٥، الجزء ٣٠، الصبر…</string>
+    <string name="search_quran_hint">آية الكرسي، ٢:٢٥٥، الصبر…</string>
     <string name="surahs">السور</string>
     <string name="ayahs">الآيات</string>
     <string name="bookmarks">العلامات</string>
