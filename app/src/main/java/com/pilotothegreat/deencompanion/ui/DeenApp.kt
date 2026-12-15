@@ -2,6 +2,10 @@
 // Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.
 package com.pilotothegreat.deencompanion.ui
 
+import android.os.Build
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.pilotothegreat.deencompanion.ui.components.LocalGlassBackdrop
 import com.pilotothegreat.deencompanion.ui.components.LocalChrome
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.luminance
@@ -221,13 +225,25 @@ fun DeenApp(settings: AppSettings, destination: NavKey? = null, onDestinationOpe
             }
         }
         val sky by rememberSky(today, zone)
+        val paper = MaterialTheme.colorScheme.background
+        val glassBackdrop = rememberLayerBackdrop {
+            drawRect(paper)
+            drawContent()
+        }
+        // Refraction needs a runtime shader, which Android 13 brings; someone who asked for a plainer look gets the frost.
+        val accessibility = LocalAccessibility.current
+        val liquid = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !accessibility.simpleMode && !accessibility.highContrast
         CompositionLocalProvider(
+            LocalGlassBackdrop provides glassBackdrop.takeIf { liquid },
             LocalBottomBarPadding provides if (floatingBar) FloatingBarClearance else 0.dp,
             LocalFrost provides frost,
             LocalChrome provides chrome,
             LocalSky provides sky,
         ) {
             Box(Modifier.fillMaxSize().nestedScroll(barScroll)) {
+              // Everything the bar floats over, and not the bar itself: the page paints its own colour under it so
+              // the glass never samples a transparent pixel.
+              Box(Modifier.fillMaxSize().layerBackdrop(glassBackdrop)) {
                 SkyWash(
                     sky = sky,
                     paper = MaterialTheme.colorScheme.background,
@@ -301,6 +317,7 @@ fun DeenApp(settings: AppSettings, destination: NavKey? = null, onDestinationOpe
                     popTransitionSpec = { sharedAxis(forward = false, rtl = rtl, still = stillMotion) },
                     predictivePopTransitionSpec = { _ -> predictiveBack(still = stillMotion) },
                 )
+              }
                 AnimatedVisibility(
                     visible = floatingBar,
                     modifier = Modifier.align(Alignment.BottomCenter),

@@ -32,6 +32,13 @@ import com.pilotothegreat.deencompanion.ui.common.currentLocale
 import com.pilotothegreat.deencompanion.ui.common.rememberHaptics
 import com.pilotothegreat.deencompanion.ui.theme.LocalAccessibility
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
+import com.kyant.backdrop.highlight.Highlight
+import com.pilotothegreat.deencompanion.ui.components.LocalGlassBackdrop
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -69,9 +76,30 @@ fun FloatingNavBar(
         expandedShadowElevation = 0.dp,
         scrollBehavior = scrollBehavior,
     ) {
-        // Glass like a phone's dock: the screen and the sky passing under it, blurred deep.
+        // Liquid glass where the phone can draw it: the screen and the sky under the bar are bent at its rim, with a
+        // lit edge. Elsewhere, the frost: the same sky, blurred deep, in a pale veil.
+        val backdrop = LocalGlassBackdrop.current
+        val colors = MaterialTheme.colorScheme
+        val dark = colors.background.luminance() < 0.5f
+        val surface = if (dark) colors.surfaceContainerHigh else colors.surfaceContainerLow
+        val glass = if (backdrop == null) {
+            Modifier.glass(LocalChrome.current, pill, tint = 0.42f)
+        } else {
+            Modifier.drawBackdrop(
+                backdrop = backdrop,
+                shape = { pill },
+                effects = {
+                    vibrancy()
+                    blur(6.dp.toPx())
+                    lens(refractionHeight = 14.dp.toPx(), refractionAmount = 28.dp.toPx())
+                },
+                highlight = { Highlight.Default },
+                // A veil so the labels keep their contrast over whatever passes beneath.
+                onDrawSurface = { drawRect(surface.copy(alpha = if (dark) 0.38f else 0.34f)) },
+            )
+        }
         androidx.compose.foundation.layout.Row(
-            Modifier.glass(LocalChrome.current, pill, tint = 0.42f).padding(8.dp),
+            glass.padding(8.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
             TopLevel.entries.forEach { tab ->
