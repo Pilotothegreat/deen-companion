@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -166,7 +167,7 @@ fun Modifier.glass(state: HazeState?, shape: Shape, tint: Float = 0.5f, rim: Boo
  * Lay it over the page's content, after it, with the height the scaffold gives the top bar.
  */
 @Composable
-fun HeaderFrost(state: HazeState, barHeight: androidx.compose.ui.unit.Dp) {
+fun HeaderFrost(state: HazeState, barHeight: androidx.compose.ui.unit.Dp, reveal: () -> Float = { 1f }) {
     // Full frost through the whole bar, status bar and the line of text at its foot included, then a fade
     // that runs on below the bar for [HEADER_FADE]. The fade had been inside the bar, and so lay under
     // its last line of text, which showed the rows beneath it sharp; a fade that starts at the bar's own
@@ -180,6 +181,9 @@ fun HeaderFrost(state: HazeState, barHeight: androidx.compose.ui.unit.Dp) {
     androidx.compose.foundation.layout.Box(
         Modifier
             .fillMaxWidth()
+            // Strength follows the scroll ([reveal], 0 to 1): a page at rest has nothing under its header to
+            // frost, and a veil drawn over empty sky or the top of the first card is only a smudge.
+            .graphicsLayer { alpha = reveal() }
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints.copy(minHeight = total, maxHeight = total))
                 layout(placeable.width, barPx) { placeable.place(0, 0) }
@@ -230,3 +234,13 @@ private fun Modifier.headerFrost(state: HazeState, solid: Float): Modifier {
  */
 private val progressiveBlurAvailable: Boolean =
     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && android.os.Build.FINGERPRINT != "robolectric"
+
+/**
+ * How much of a header's frost to show, from a top bar's scroll state: none while the page is at rest, all of it by the
+ * time the content has moved [distance] under the bar. Passed to [HeaderFrost] as its `reveal`.
+ */
+@Composable
+fun rememberFrostReveal(state: androidx.compose.material3.TopAppBarState, distance: androidx.compose.ui.unit.Dp = 24.dp): () -> Float {
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { distance.toPx() }
+    return { (-state.contentOffset / px).coerceIn(0f, 1f) }
+}

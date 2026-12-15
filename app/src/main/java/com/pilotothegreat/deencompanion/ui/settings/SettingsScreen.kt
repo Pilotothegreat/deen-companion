@@ -97,6 +97,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
 import com.pilotothegreat.deencompanion.ui.components.glassBarColors
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
+import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableStateOf
@@ -230,7 +231,7 @@ fun SettingsScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
           Box {
-            HeaderFrost(header, barHeight)
+            HeaderFrost(header, barHeight, rememberFrostReveal(scrollBehavior.state))
             LargeFlexibleTopAppBar(
                 colors = glassBarColors(),
                 modifier = Modifier.onSizeChanged { headerPx = it.height },

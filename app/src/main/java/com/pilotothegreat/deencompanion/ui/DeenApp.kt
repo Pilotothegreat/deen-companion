@@ -243,7 +243,7 @@ fun DeenApp(settings: AppSettings, destination: NavKey? = null, onDestinationOpe
             Box(Modifier.fillMaxSize().nestedScroll(barScroll)) {
               // Everything the bar floats over, and not the bar itself: the page paints its own colour under it so
               // the glass never samples a transparent pixel.
-              Box(Modifier.fillMaxSize().layerBackdrop(glassBackdrop)) {
+              Box(Modifier.fillMaxSize().then(if (liquid) Modifier.layerBackdrop(glassBackdrop) else Modifier)) {
                 SkyWash(
                     sky = sky,
                     paper = MaterialTheme.colorScheme.background,
