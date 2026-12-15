@@ -1,3 +1,5 @@
+// Bilal · بلال. GPL-3.0, with the additional terms in NOTICE.md. Keep this notice.
+// Copyright (c) Oman Creative Studio and contributors. Based in part on Traffic Light by leekleak (GPL-3.0).
 package com.pilotothegreat.deencompanion.ui.settings
 
 import android.os.Build
