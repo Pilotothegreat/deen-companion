@@ -4,6 +4,7 @@ package com.pilotothegreat.deencompanion.ui.quran
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -123,7 +124,8 @@ fun StartKhatmaDialog(currentPage: Int, onStart: (days: Int, fromPage: Int) -> U
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
                 Text(stringResource(R.string.khatma_length), style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                // Chips wrap onto a second line when the dialog is narrow or the font large, so none is squeezed out.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                     KHATMA_LENGTHS.forEach { length ->
                         FilterChip(
                             selected = length == days,
@@ -134,7 +136,7 @@ fun StartKhatmaDialog(currentPage: Int, onStart: (days: Int, fromPage: Int) -> U
                 }
                 if (currentPage > 1) {
                     Text(stringResource(R.string.khatma_from), style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                         FilterChip(
                             selected = fromStart == 1,
                             onClick = { fromStart = 1 },

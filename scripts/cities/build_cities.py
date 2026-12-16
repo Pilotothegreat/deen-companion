@@ -25,6 +25,8 @@ REGIONAL_MIN_POPULATION = 15_000
 # Sections of cities, historical and abandoned places.
 SKIPPED_FEATURES = {"PPLX", "PPLH", "PPLQ", "PPLW", "PPLCH"}
 ARABIC_SCRIPT = re.compile("[؀-ۿ]")
+# GeoNames sometimes holds the Persian keheh and yeh; the app's Arabic fonts draw only the Arabic letters.
+PERSIAN_TO_ARABIC = str.maketrans({"\u06A9": "\u0643", "\u06CC": "\u064A"})
 
 # Gulf cities whose GeoNames Arabic name is missing or only a Latin transliteration.
 ARABIC_OVERRIDES = {
@@ -95,7 +97,7 @@ def read_names(city_ids):
             score = (preferred, not short)
             current = best[f[2]].get(f[1])
             if current is None or score > current[0]:
-                best[f[2]][f[1]] = (score, f[3].strip())
+                best[f[2]][f[1]] = (score, f[3].strip().translate(PERSIAN_TO_ARABIC))
     return {lang: {k: v[1] for k, v in names.items()} for lang, names in best.items()}
 
 
