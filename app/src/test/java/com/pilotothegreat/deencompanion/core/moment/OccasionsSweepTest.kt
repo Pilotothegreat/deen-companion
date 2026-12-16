@@ -17,7 +17,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
- * Walks Ramadan, Shawwal and Dhul Hijjah in half-hour steps, for several years and three very
+ * Walks Ramadan and Dhul Hijjah, with the date turning at Maghrib and without, in half-hour steps, for several years and three very
  * different towns, and holds each card to a window worked out here from the civil dates and the
  * prayer times alone, without going through the card code's own date logic: the night of the Nth is
  * from the sunset that ends day N-1 to Fajr; Suhoor the two hours before Fajr of a fasting day;
@@ -50,7 +50,7 @@ class OccasionsSweepTest {
     @Test fun everyCardIsInForceWhenItShouldBeAndNotOtherwise() {
         val problems = mutableListOf<String>()
         var checked = 0
-        for (hy in 1447..1452) for (t in towns) {
+        for (flip in listOf(true, false)) for (hy in 1447..1452) for (t in towns) {
             val r1 = civil(hy, 9, 1) ?: continue
             val ramadanDays = generateSequence(r1) { it.plusDays(1) }.takeWhile { HijriCalendar.month(HijriCalendar.date(it)!!) == 9 }.toList()
             val eve = r1.minusDays(1)
@@ -76,11 +76,11 @@ class OccasionsSweepTest {
                 val end = to.atStartOfDay(zone)
                 while (at.isBefore(end)) {
                     val today = sched(t, at.toLocalDate()); val tomorrow = sched(t, at.toLocalDate().plusDays(1))
-                    val hijri = HijriClock.dateAt(at, today.adhan[Prayer.MAGHRIB], 0, true)!!
-                    val got = Occasions.at(at, hijri, today, tomorrow).map { it.id }.toSet()
+                    val hijri = HijriClock.dateAt(at, today.adhan[Prayer.MAGHRIB], 0, flip)!!
+                    val got = Occasions.at(at, hijri, today, tomorrow, anchoredAtMaghrib = flip).map { it.id }.toSet()
                     fun check(id: String, want: Boolean) {
                         checked++
-                        if ((id in got) != want) problems += "${t.name} $hy $id at $at: expected $want"
+                        if ((id in got) != want) problems += "${t.name} $hy $id at $at (flip $flip): expected $want"
                     }
                     check("odd-night", nights.any { expected(it, at) })
                     check("suhoor", suhoor.any { expected(it, at) })
