@@ -35,7 +35,7 @@ class OccasionsTest {
         val today = DaySchedule.forDate(at.toLocalDate(), config)
         val tomorrow = DaySchedule.forDate(at.toLocalDate().plusDays(1), config)
         val hijri = HijriClock.dateAt(at, today.adhan[Prayer.MAGHRIB], 0, flipAtMaghrib) ?: return emptyList()
-        return Occasions.at(at, hijri, today, tomorrow).map { it.id }
+        return Occasions.at(at, hijri, today, tomorrow, flipAtMaghrib).map { it.id }
     }
 
     /** Finds the civil date whose Maghrib-anchored Hijri date is the one asked for. */
@@ -106,6 +106,35 @@ class OccasionsTest {
         assertTrue("last-ten" in night)
         assertTrue("odd-night" in night)
         assertFalse("an even night says nothing", "odd-night" in ids(at(ramadan26, "12:00")))
+    }
+
+    @Test fun theOddNightLastsTheWholeNightAndNotTheDayAfter() {
+        val ramadan26 = civilDateOf(Occasions.RAMADAN, 26)
+        val ramadan27 = ramadan26.plusDays(1)
+        val maghrib = DaySchedule.forDate(ramadan26, config).adhan.getValue(Prayer.MAGHRIB)
+        val fajr = DaySchedule.forDate(ramadan27, config).adhan.getValue(Prayer.FAJR)
+        assertTrue("at sunset", "odd-night" in ids(maghrib.plusMinutes(1)))
+        assertTrue("after midnight, still the same night", "odd-night" in ids(at(ramadan27, "01:00")))
+        assertTrue("in the last third", "odd-night" in ids(fajr.minusMinutes(30)))
+        assertFalse("once Fajr has come the night is over", "odd-night" in ids(fajr.plusMinutes(5)))
+        assertFalse("and the daytime of the 27th is not an odd night", "odd-night" in ids(at(ramadan27, "13:00")))
+        val maghrib27 = DaySchedule.forDate(ramadan27, config).adhan.getValue(Prayer.MAGHRIB)
+        assertFalse("the night of the 28th is even", "odd-night" in ids(maghrib27.plusMinutes(30)))
+    }
+
+    @Test fun theTakbirOfTashriqRunsFromFajrOfArafahToAsrOfTheThirteenth() {
+        val arafah = civilDateOf(Occasions.DHUL_HIJJAH, 9)
+        val eve = arafah.minusDays(1)
+        val fajr = DaySchedule.forDate(arafah, config).adhan.getValue(Prayer.FAJR)
+        assertFalse("not on the evening before Arafah", "takbir" in ids(at(eve, "20:00")))
+        assertFalse("not in the small hours of Arafah", "takbir" in ids(fajr.minusHours(2)))
+        assertTrue("from Fajr of Arafah", "takbir" in ids(fajr.plusMinutes(1)))
+        val twelfth = civilDateOf(Occasions.DHUL_HIJJAH, 12)
+        assertTrue("through the night that begins the thirteenth", "takbir" in ids(at(twelfth, "20:00")))
+        val thirteenth = twelfth.plusDays(1)
+        val asr = DaySchedule.forDate(thirteenth, config).adhan.getValue(Prayer.ASR)
+        assertTrue("until Asr of the thirteenth", "takbir" in ids(asr.minusMinutes(5)))
+        assertFalse("and no longer", "takbir" in ids(asr.plusMinutes(5)))
     }
 
     @Test fun arafahAndTheEidsAreWhereTheyBelong() {

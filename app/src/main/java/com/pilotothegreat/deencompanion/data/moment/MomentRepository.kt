@@ -168,7 +168,7 @@ class MomentRepository(
             adjustmentDays = s.hijriAdjustment,
             flipAtMaghrib = s.smart.hijriDayStartsAtMaghrib,
         ) ?: return emptyList()
-        return Occasions.at(now, hijri, today, tomorrow).map(Occasion::toMoment)
+        return Occasions.at(now, hijri, today, tomorrow, anchoredAtMaghrib = s.smart.hijriDayStartsAtMaghrib).map(Occasion::toMoment)
     }
 
     /**

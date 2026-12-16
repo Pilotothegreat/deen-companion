@@ -47,7 +47,13 @@ object Occasions {
      * Everything in force at [now]. [hijri] must already be the Maghrib-anchored date, so an
      * occasion that begins at sunset is reported on the evening it begins, not the next morning.
      */
-    fun at(now: ZonedDateTime, hijri: HijrahDate, today: PrayerSchedule, tomorrow: PrayerSchedule): List<Occasion> {
+    fun at(
+        now: ZonedDateTime,
+        hijri: HijrahDate,
+        today: PrayerSchedule,
+        tomorrow: PrayerSchedule,
+        anchoredAtMaghrib: Boolean = true,
+    ): List<Occasion> {
         val month = hijri.get(ChronoField.MONTH_OF_YEAR)
         val day = hijri.get(ChronoField.DAY_OF_MONTH)
         val fajr = today.adhan.getValue(Prayer.FAJR)
@@ -55,6 +61,10 @@ object Occasions {
         val asr = today.adhan.getValue(Prayer.ASR)
         val dayStart = now.toLocalDate().atStartOfDay(now.zone)
         val dayEnd = dayStart.plusDays(1)
+        // The civil day the Hijri day belongs to: after sunset the date is already tomorrow's, so a
+        // window measured in Fajr or Asr has to be read from tomorrow's schedule.
+        val civilDay = if (anchoredAtMaghrib && !now.isBefore(maghrib)) tomorrow else today
+        val civilEnd = if (civilDay === tomorrow) dayEnd.plusDays(1) else dayEnd
 
         val out = mutableListOf<Occasion>()
 
@@ -149,15 +159,21 @@ object Occasions {
                     endsAt = dayEnd,
                 )
                 if (day % 2 == 1) {
+                    // The night of day N runs from the sunset that ends day N-1 to Fajr. By the clock that
+                    // is two stretches of the same night: this evening (the date is already N) and the
+                    // small hours of the next civil day (the date is still N). After Fajr it is over: the
+                    // daytime of day N is not an odd night, and the next sunset begins an even one.
+                    val evening = !now.isBefore(maghrib)
+                    val nightFajr = if (evening) tomorrow.adhan.getValue(Prayer.FAJR) else fajr
                     out += Occasion(
                         id = "odd-night",
                         priority = 95,
                         title = R.string.occasion_odd_night,
                         body = R.string.occasion_odd_night_body,
                         count = day,
-                        startsAt = maghrib.minusHours(12).coerceAtLeast(dayStart),
-                        endsAt = tomorrow.adhan.getValue(Prayer.FAJR),
-                        peak = tomorrow.adhan.getValue(Prayer.FAJR).minusHours(2),
+                        startsAt = if (evening) maghrib else dayStart,
+                        endsAt = nightFajr,
+                        peak = nightFajr.minusHours(2),
                     )
                 }
             }
@@ -233,8 +249,8 @@ object Occasions {
                 priority = 65,
                 title = R.string.occasion_takbir,
                 body = R.string.occasion_takbir_body,
-                startsAt = if (day == 9) fajr else dayStart,
-                endsAt = if (day == 13) asr else dayEnd,
+                startsAt = if (day == 9) civilDay.adhan.getValue(Prayer.FAJR) else dayStart,
+                endsAt = if (day == 13) civilDay.adhan.getValue(Prayer.ASR) else civilEnd,
             )
         }
 
@@ -303,5 +319,3 @@ object Occasions {
         return ChronoUnit.DAYS.between(hijri, firstOfMonth).toInt()
     }
 }
-
-private fun ZonedDateTime.coerceAtLeast(other: ZonedDateTime) = if (isBefore(other)) other else this
