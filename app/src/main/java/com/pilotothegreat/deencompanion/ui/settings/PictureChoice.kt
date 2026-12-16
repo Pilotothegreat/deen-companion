@@ -80,7 +80,12 @@ private fun PictureCard(selected: Boolean, label: String, onClick: () -> Unit, m
                 .fillMaxWidth()
                 .height(64.dp)
                 .padding(4.dp)
-                .drawBehind { rotate(-motion.turn()) { drawRoundRect(tile, cornerRadius = CornerRadius(motion.corner().dp.toPx())) } },
+                .drawBehind {
+                    // A turn that suits a square tile skews a wide one into a wedge, so the tilt
+                    // fades out as the tile gets wider than it is tall and is gone at twice.
+                    val fit = (2f - size.width / size.height).coerceIn(0f, 1f)
+                    rotate(-motion.turn() * fit) { drawRoundRect(tile, cornerRadius = CornerRadius(motion.corner().dp.toPx())) }
+                },
             contentAlignment = Alignment.Center,
         ) {
             Box(

@@ -236,11 +236,74 @@ private val progressiveBlurAvailable: Boolean =
     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && android.os.Build.FINGERPRINT != "robolectric"
 
 /**
- * How much of a header's frost to show, from a top bar's scroll state: none while the page is at rest, all of it by the
- * time the content has moved [distance] under the bar. Passed to [HeaderFrost] as its `reveal`.
+ * How much of a header's frost to show, 0 to 1: none while the page is at rest, all of it by the time content has moved
+ * [distance] under the bar. Passed to [HeaderFrost] as its `reveal`.
+ *
+ * The bar's own scroll state is not enough on its own: it starts over when a screen is left and re-entered, while a list
+ * can keep its place, so the list's position counts too.
  */
 @Composable
-fun rememberFrostReveal(state: androidx.compose.material3.TopAppBarState, distance: androidx.compose.ui.unit.Dp = 24.dp): () -> Float {
+fun rememberFrostReveal(
+    bar: androidx.compose.material3.TopAppBarState,
+    list: androidx.compose.foundation.lazy.LazyListState? = null,
+    distance: androidx.compose.ui.unit.Dp = 24.dp,
+): () -> Float {
     val px = with(androidx.compose.ui.platform.LocalDensity.current) { distance.toPx() }
-    return { (-state.contentOffset / px).coerceIn(0f, 1f) }
+    return {
+        val fromBar = -bar.contentOffset / px
+        val fromList = when {
+            list == null -> 0f
+            list.firstVisibleItemIndex > 0 -> 1f
+            else -> list.firstVisibleItemScrollOffset / px
+        }
+        maxOf(fromBar, fromList).coerceIn(0f, 1f)
+    }
+}
+
+/**
+ * Keeps a list that is at its top at its top when something is inserted above it.
+ *
+ * A lazy list holds the item it is showing in place, so a card that arrives a beat after the list (the saved reading
+ * position, the sky card once the countdown is known) lands above the viewport, behind the header, and the page opens
+ * already scrolled. The same item at a larger index, with nobody scrolling, is that insertion: go back to the top.
+ */
+@Composable
+fun androidx.compose.foundation.lazy.LazyListState.HoldTopOnInsert() {
+    val list = this
+    androidx.compose.runtime.LaunchedEffect(list) {
+        var previous: Triple<Int, Int, Any?>? = null
+        androidx.compose.runtime.snapshotFlow {
+            Triple(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset, list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == list.firstVisibleItemIndex }?.key)
+        }.collect { now ->
+            val before = previous
+            previous = now
+            val pushedDown = before != null && before.first == 0 && before.second == 0 && before.third != null &&
+                now.third == before.third && now.first > 0 && now.second == 0 && !list.isScrollInProgress
+            if (pushedDown) list.scrollToItem(0)
+        }
+    }
+}
+
+/**
+ * The tab's own button, pressed again on its first screen, takes the list back to its top and the
+ * large title back to full size: the way a phone's status bar tap does.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun androidx.compose.foundation.lazy.LazyListState.ScrollToTopOnReselect(
+    tab: com.pilotothegreat.deencompanion.ui.navigation.TopLevel,
+    bar: androidx.compose.material3.TopAppBarState,
+) {
+    val list = this
+    val reselected = com.pilotothegreat.deencompanion.ui.navigation.LocalTabReselect.current
+    val reducedMotion = com.pilotothegreat.deencompanion.ui.theme.rememberReducedMotion()
+    LaunchedEffect(list, tab, reducedMotion) {
+        reselected.collect {
+            if (it == tab) {
+                bar.heightOffset = 0f
+                bar.contentOffset = 0f
+                if (reducedMotion) list.scrollToItem(0) else list.animateScrollToItem(0)
+            }
+        }
+    }
 }

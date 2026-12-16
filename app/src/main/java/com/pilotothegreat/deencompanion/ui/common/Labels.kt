@@ -106,6 +106,8 @@ object Formatters {
 
     fun number(value: Int, locale: Locale): String = Numerals.format(value, locale)
 
+    fun grouped(value: Int, locale: Locale): String = Numerals.grouped(value, locale)
+
     /** A date such as "14 Mar", for an expiry the reader needs to recognise at a glance. */
     fun date(epochMillis: Long, zone: java.time.ZoneId, locale: Locale): String =
         pattern("d MMM", locale).format(java.time.Instant.ofEpochMilli(epochMillis).atZone(zone))

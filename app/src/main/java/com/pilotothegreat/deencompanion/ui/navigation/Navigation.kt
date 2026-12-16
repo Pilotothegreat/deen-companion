@@ -2,6 +2,9 @@
 // Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.
 package com.pilotothegreat.deencompanion.ui.navigation
 
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
@@ -42,6 +45,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class ReaderKey(val page: Int, val surah: Int = 0, val ayah: Int = 0) : NavKey
 
 @Serializable data class HadithBookKey(val bookId: String) : NavKey
+
+/** What the app's tabs listen to for a second tap on their own tab; see `ScrollToTopOnReselect`. */
+val LocalTabReselect = androidx.compose.runtime.staticCompositionLocalOf<Flow<TopLevel>> { emptyFlow() }
 
 enum class TopLevel(
     val key: NavKey,
@@ -98,9 +104,15 @@ class Navigator(
     val isOnTopLevel: Boolean get() = stack.size == 1
 
     /** Switches to [tab] as it was left; choosing the tab already shown returns it to its first screen. */
+    private val reselections = MutableSharedFlow<TopLevel>(extraBufferCapacity = 1)
+
+    /** The tab was chosen again while its first screen was showing: its list should go back to the top. */
+    val reselected: Flow<TopLevel> = reselections
+
     fun selectTab(tab: TopLevel) {
         if (tab == this.tab.value) {
-            popToRoot(stack)
+            // A tab deep in its own stack goes back to its first screen; on the first screen, to its top.
+            if (stack.size > 1) popToRoot(stack) else reselections.tryEmit(tab)
             return
         }
         countScreen(stacks.getValue(tab).last())

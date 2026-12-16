@@ -61,6 +61,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pilotothegreat.deencompanion.ui.common.Formatters
 import com.pilotothegreat.deencompanion.ui.theme.Spacing
@@ -89,6 +90,9 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+private const val BANNER_ACTION_CHARS = 8
+private const val BANNER_FONT_SCALE = 1.15f
+
 /** Explains why a permission helps and offers a single action to grant it. */
 @Composable
 fun PermissionCard(
@@ -110,17 +114,36 @@ fun PermissionCard(
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
     ) {
-        Column(Modifier.padding(Spacing.xlarge), verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.large), verticalAlignment = Alignment.CenterVertically) {
+        // One short action: a banner, text then the action on the same row. Stacked, this card was as tall as the sky
+        // card and pushed the prayer times below the fold for as long as the permission stayed ungranted. A longer
+        // label ("Open settings") or larger text would squeeze the words into a sliver, so those stack.
+        val banner = secondaryActionLabel == null && actionLabel.length <= BANNER_ACTION_CHARS && LocalDensity.current.fontScale <= BANNER_FONT_SCALE
+        if (banner) {
+            Row(
+                Modifier.padding(start = Spacing.xlarge, top = Spacing.large, end = Spacing.large, bottom = Spacing.large),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.large),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Icon(icon, contentDescription = null)
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(body, style = MaterialTheme.typography.bodyMedium)
                 }
-            }
-            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                if (secondaryActionLabel != null) TextButton(onClick = onSecondaryAction) { Text(secondaryActionLabel) }
                 FilledTonalButton(onClick = onAction) { Text(actionLabel) }
+            }
+        } else {
+            Column(Modifier.padding(Spacing.xlarge), verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.large), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(icon, contentDescription = null)
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
+                        Text(title, style = MaterialTheme.typography.titleMedium)
+                        Text(body, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                    if (secondaryActionLabel != null) TextButton(onClick = onSecondaryAction) { Text(secondaryActionLabel) }
+                    FilledTonalButton(onClick = onAction) { Text(actionLabel) }
+                }
             }
         }
     }

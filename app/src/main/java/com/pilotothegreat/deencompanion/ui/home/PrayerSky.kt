@@ -184,15 +184,14 @@ private fun DrawScope.drawSky(sky: SkyState, t: Float, stars: List<Star>) {
     }
 
     // The sun on the day's arc, or the crescent at night.
-    val cx = w / 2
-    val cy = h * 0.98f
-    val rx = w * 0.42f
-    val ry = h * 0.66f
     val breathe = 1f + 0.05f * sin(2 * PI.toFloat() * t * 4)
     val sunAt = sky.sun
     if (sunAt != null) {
         val angle = PI * sunAt.coerceIn(0f, 1f)
-        val sun = Offset((cx - rx * cos(angle)).toFloat(), (cy - ry * sin(angle)).toFloat())
+        // Along the right edge, where the moon sits, so the words never cross it: white on the pale disc was about 1:1,
+        // and the countdown reaches past the middle of the card at larger text. It still rises low on the left of
+        // that strip and sets low on its right.
+        val sun = Offset(w * (0.86f - 0.05f * cos(angle).toFloat()), h * (0.6f - 0.42f * sin(angle).toFloat()))
         val r = h * 0.075f
         drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF4D6).copy(alpha = 0.7f), Color.Transparent), sun, r * 5f * breathe), r * 5f * breathe, sun)
         drawCircle(Color(0xFFFFF6DE), r, sun)

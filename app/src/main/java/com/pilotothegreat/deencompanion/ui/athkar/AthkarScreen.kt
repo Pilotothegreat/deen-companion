@@ -7,6 +7,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalDensity
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
+import com.pilotothegreat.deencompanion.ui.components.HoldTopOnInsert
+import com.pilotothegreat.deencompanion.ui.components.ScrollToTopOnReselect
 import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
@@ -124,6 +126,9 @@ fun AthkarScreen(
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    listState.HoldTopOnInsert()
+    listState.ScrollToTopOnReselect(com.pilotothegreat.deencompanion.ui.navigation.TopLevel.ATHKAR, scrollBehavior.state)
     val header = rememberHazeState()
     // The header's own height, measured. Scaffold's padding is updated during layout without a
     // recomposition, so a list that read it on the first frame kept no room for the header on a device.
@@ -144,6 +149,7 @@ fun AthkarScreen(
             return@Scaffold
         }
         LazyColumn(
+            state = listState,
             // Under the glass header: the list starts below it but scrolls up behind it.
             modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).fillMaxSize().hazeSource(header),
             contentPadding = PaddingValues(start = Spacing.large, end = Spacing.large, top = Spacing.small + headerTop, bottom = Spacing.xxlarge + LocalBottomBarPadding.current),
@@ -204,7 +210,7 @@ fun AthkarScreen(
             }
         }
         // The frosted header over the page; drawn after the page, under the title.
-        HeaderFrost(header, headerTop, rememberFrostReveal(scrollBehavior.state))
+        HeaderFrost(header, headerTop, rememberFrostReveal(scrollBehavior.state, listState))
     }
 }
 

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -66,10 +67,15 @@ class QuranViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    /** Recomputed each day, so the plan's target moves on without the screen being reopened. */
-    val khatmaProgress: StateFlow<KhatmaProgress?> = Ticker.days
-        .flatMapLatest { khatma.progress(LocalDate.now()) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    /**
+     * The reading position and the plan, null until both have been read. The surah list waits for it,
+     * since each adds a card above the rows when it arrives and the whole list would jump.
+     */
+    val surahCards: StateFlow<SurahCards?> = combine(
+        settings.settings.map { it.lastReadPage }.distinctUntilChanged(),
+        // Recomputed each day, so the plan's target moves on without the screen being reopened.
+        Ticker.days.flatMapLatest { khatma.progress(LocalDate.now()) },
+    ) { page, plan -> SurahCards(page, plan) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun startKhatma(days: Int, fromPage: Int) {
         Analytics.record(UsageEvent.KHATMA_STARTED)
@@ -90,3 +96,6 @@ class QuranViewModel(
         }
     }
 }
+
+/** What sits above the surah rows: where the reader left off, and the plan if there is one. */
+data class SurahCards(val lastReadPage: Int, val khatma: KhatmaProgress?)

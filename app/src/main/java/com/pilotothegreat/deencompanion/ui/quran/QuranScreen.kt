@@ -9,6 +9,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.height
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
+import com.pilotothegreat.deencompanion.ui.components.HoldTopOnInsert
+import com.pilotothegreat.deencompanion.ui.components.ScrollToTopOnReselect
 import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
@@ -95,7 +97,7 @@ fun QuranScreen(onOpenReader: (ReaderKey) -> Unit, viewModel: QuranViewModel = k
     val results by viewModel.results.collectAsStateWithLifecycle()
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val lastReadPage by viewModel.lastReadPage.collectAsStateWithLifecycle()
-    val khatma by viewModel.khatmaProgress.collectAsStateWithLifecycle()
+    val surahCards by viewModel.surahCards.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var startingKhatma by rememberSaveable { mutableStateOf(false) }
 
@@ -131,7 +133,11 @@ fun QuranScreen(onOpenReader: (ReaderKey) -> Unit, viewModel: QuranViewModel = k
                     when {
                         loaded == null -> LoadingBox(Modifier.padding(top = listTop))
                         query.isNotBlank() -> SearchResults(results, loaded, onOpenReader)
-                        tab == 0 -> SurahList(loaded, lastReadPage, khatma, onOpenReader, viewModel::cancelKhatma) { startingKhatma = true }
+                        // Nothing for the beat it takes to read the position and the plan, rather than a list that jumps.
+                        tab == 0 && surahCards == null -> Unit
+                        tab == 0 -> surahCards?.let { cards ->
+                            SurahList(loaded, cards.lastReadPage, cards.khatma, onOpenReader, viewModel::cancelKhatma, scrollBehavior.state) { startingKhatma = true }
+                        }
                         tab == 1 -> JuzList(loaded, onOpenReader)
                         else -> BookmarkList(bookmarks, loaded, onOpenReader, viewModel::removeBookmark)
                     }
@@ -142,7 +148,7 @@ fun QuranScreen(onOpenReader: (ReaderKey) -> Unit, viewModel: QuranViewModel = k
                 SearchField(
                     query = query,
                     onQueryChange = viewModel::onQueryChange,
-                    placeholder = stringResource(R.string.search_quran_hint),
+                    placeholder = stringResource(R.string.search_quran_hint, com.pilotothegreat.deencompanion.core.text.Numerals.localize("2:255", currentLocale())),
                     modifier = Modifier.padding(horizontal = Spacing.large, vertical = Spacing.small),
                 )
                 if (loaded != null && query.isBlank()) {
@@ -185,10 +191,15 @@ private fun SurahList(
     khatma: KhatmaProgress?,
     onOpenReader: (ReaderKey) -> Unit,
     onCancelKhatma: () -> Unit,
+    bar: androidx.compose.material3.TopAppBarState,
     onStartKhatma: () -> Unit,
 ) {
     val locale = currentLocale()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    listState.HoldTopOnInsert()
+    listState.ScrollToTopOnReselect(com.pilotothegreat.deencompanion.ui.navigation.TopLevel.QURAN, bar)
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(start = Spacing.large, end = Spacing.large, top = Spacing.medium + LocalListTop.current, bottom = Spacing.xxlarge + LocalBottomBarPadding.current),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {

@@ -81,7 +81,7 @@ fun KhatmaCard(progress: KhatmaProgress, onOpen: (Int) -> Unit, onCancel: () -> 
                         R.string.khatma_progress,
                         Formatters.number(progress.pagesRead, locale),
                         Formatters.number(progress.pagesTotal, locale),
-                        Formatters.number(progress.daysLeft, locale),
+                        pluralStringResource(R.plurals.days, progress.daysLeft, Formatters.number(progress.daysLeft, locale)),
                     ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

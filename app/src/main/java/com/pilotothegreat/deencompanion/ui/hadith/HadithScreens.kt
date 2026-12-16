@@ -8,6 +8,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.height
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
+import com.pilotothegreat.deencompanion.ui.components.ScrollToTopOnReselect
 import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
@@ -135,7 +136,7 @@ fun HadithScreen(onOpenBook: (String) -> Unit, viewModel: HadithViewModel = koin
                         val bookNames = remember(loadedBooks, locale) { loadedBooks.associate { it.info.id to it.info.name(locale) } }
                         when {
                             query.isNotBlank() -> SearchResults(results, bookNames, loadedBooks.any { !it.isComplete }, favoriteIds, viewModel::setFavorite)
-                            tab == 0 -> BookList(loadedBooks, downloads, onOpenBook, viewModel::download, viewModel::cancelDownload)
+                            tab == 0 -> BookList(loadedBooks, downloads, onOpenBook, viewModel::download, viewModel::cancelDownload, scrollBehavior.state)
                             else -> FavoriteList(favorites, bookNames, viewModel::setFavorite)
                         }
                     }
@@ -176,9 +177,13 @@ private fun BookList(
     onOpen: (String) -> Unit,
     onDownload: (String) -> Unit,
     onCancel: (String) -> Unit,
+    bar: androidx.compose.material3.TopAppBarState,
 ) {
     val locale = currentLocale()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    listState.ScrollToTopOnReselect(com.pilotothegreat.deencompanion.ui.navigation.TopLevel.HADITH, bar)
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(start = Spacing.large, end = Spacing.large, top = Spacing.medium + LocalListTop.current, bottom = Spacing.xxlarge + LocalBottomBarPadding.current),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
@@ -211,7 +216,7 @@ private fun BookList(
                                 Text(pluralStringResource(R.plurals.hadith_count, book.hadithCount, Formatters.number(book.hadithCount, locale)))
                             // Nothing stored yet: the download button beside it already says so.
                             book.hadithCount == 0 -> Unit
-                            else -> Text(stringResource(R.string.sample_hadiths, Formatters.number(book.hadithCount, locale)))
+                            else -> Text(pluralStringResource(R.plurals.sample_hadiths, book.hadithCount, Formatters.number(book.hadithCount, locale)))
                         }
                     }
                 },
