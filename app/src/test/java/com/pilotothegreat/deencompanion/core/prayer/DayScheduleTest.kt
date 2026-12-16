@@ -104,4 +104,44 @@ class DayScheduleTest {
         val fajr = DaySchedule.forDate(LocalDate.of(2026, 6, 22), oslo).adhan.getValue(Prayer.FAJR)
         assertEquals(LocalDate.of(2026, 6, 22), DaySchedule.forAlarm(fajr, Prayer.FAJR, oslo).date)
     }
+
+    private val oslo = ZoneId.of("Europe/Oslo")
+
+    @Test fun aFixedIqamaPastMidnightFollowsAnAdhanBeforeMidnight() {
+        // Isha at 23:50, iqama fixed at 00:05: that is 15 minutes later, on the next civil day, not
+        // 23 hours and 45 minutes earlier (which used to be clamped back to the adhan).
+        val adhan = java.time.ZonedDateTime.of(2026, 6, 21, 23, 50, 0, 0, oslo)
+        val iqama = DaySchedule.iqamaTime(adhan, IqamaRule.Fixed(LocalTime.of(0, 5)))
+        assertEquals(adhan.plusMinutes(15), iqama)
+        assertEquals(LocalDate.of(2026, 6, 22), iqama.toLocalDate())
+    }
+
+    @Test fun aFixedIqamaForAnEveningTimeDoesNotLandADayAfterAnAfterMidnightAdhan() {
+        // Isha at 00:12 on the 22nd with an iqama fixed at 23:30: the 23:30 before it is earlier, so it
+        // is moved to the adhan. It used to become 23:30 on the 22nd, nearly a day later.
+        val adhan = java.time.ZonedDateTime.of(2026, 6, 22, 0, 12, 0, 0, oslo)
+        assertEquals(adhan, DaySchedule.iqamaTime(adhan, IqamaRule.Fixed(LocalTime.of(23, 30))))
+    }
+
+    @Test fun aFixedIqamaAfterAnAfterMidnightAdhanIsUnchanged() {
+        val adhan = java.time.ZonedDateTime.of(2026, 6, 22, 0, 12, 0, 0, oslo)
+        assertEquals(adhan.plusMinutes(20), DaySchedule.iqamaTime(adhan, IqamaRule.Fixed(LocalTime.of(0, 32))))
+    }
+
+    @Test fun aFixedIqamaJustBeforeTheAdhanStillMovesToTheAdhan() {
+        val adhan = java.time.ZonedDateTime.of(2026, 6, 22, 5, 10, 0, 0, oslo)
+        assertEquals(adhan, DaySchedule.iqamaTime(adhan, IqamaRule.Fixed(LocalTime.of(5, 0))))
+    }
+
+    @Test fun aPrayedTapAfterMidnightBelongsToTheDayOfThePrayer() {
+        // "Prayed" for Isha at 00:30 on the 22nd is for the 21st's Isha (00:12 on the 22nd), not the 22nd.
+        val config = PrayerConfig(
+            latitude = 59.9139, longitude = 10.7522, zone = oslo,
+            method = CalculationMethod.MWL, asrSchool = AsrSchool.STANDARD,
+            highLatitude = HighLatitudeMode.TWILIGHT_ANGLE,
+        )
+        val tap = java.time.ZonedDateTime.of(2026, 6, 22, 0, 30, 0, 0, oslo)
+        assertEquals(LocalDate.of(2026, 6, 21), DaySchedule.forAlarm(tap, Prayer.ISHA, config).date)
+        assertEquals(LocalDate.of(2026, 6, 22), tap.toLocalDate())
+    }
 }
