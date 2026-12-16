@@ -188,9 +188,10 @@ private fun DrawScope.drawSky(sky: SkyState, t: Float, stars: List<Star>) {
     val sunAt = sky.sun
     if (sunAt != null) {
         val angle = PI * sunAt.coerceIn(0f, 1f)
-        // On the right of the card, where the moon sits, so the words on the left never cross it: white on the
-        // pale disc was about 1:1. It still rises low on the left of that patch and sets low on its right.
-        val sun = Offset(w * (0.76f - 0.14f * cos(angle).toFloat()), h * (0.6f - 0.42f * sin(angle).toFloat()))
+        // Along the right edge, where the moon sits, so the words never cross it: white on the pale disc was about 1:1,
+        // and the countdown reaches past the middle of the card at larger text. It still rises low on the left of
+        // that strip and sets low on its right.
+        val sun = Offset(w * (0.86f - 0.05f * cos(angle).toFloat()), h * (0.6f - 0.42f * sin(angle).toFloat()))
         val r = h * 0.075f
         drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF4D6).copy(alpha = 0.7f), Color.Transparent), sun, r * 5f * breathe), r * 5f * breathe, sun)
         drawCircle(Color(0xFFFFF6DE), r, sun)

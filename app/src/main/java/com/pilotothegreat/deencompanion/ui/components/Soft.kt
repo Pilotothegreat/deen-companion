@@ -296,12 +296,13 @@ fun androidx.compose.foundation.lazy.LazyListState.ScrollToTopOnReselect(
 ) {
     val list = this
     val reselected = com.pilotothegreat.deencompanion.ui.navigation.LocalTabReselect.current
-    LaunchedEffect(list, tab) {
+    val reducedMotion = com.pilotothegreat.deencompanion.ui.theme.rememberReducedMotion()
+    LaunchedEffect(list, tab, reducedMotion) {
         reselected.collect {
             if (it == tab) {
                 bar.heightOffset = 0f
                 bar.contentOffset = 0f
-                list.animateScrollToItem(0)
+                if (reducedMotion) list.scrollToItem(0) else list.animateScrollToItem(0)
             }
         }
     }

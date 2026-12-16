@@ -101,7 +101,7 @@
     <string name="permission_notifications_title">تنبيهات الصلاة</string>
     <string name="permission_notifications_body">يصلك تنبيه عند دخول وقت الأذان والإقامة.</string>
     <string name="permission_exact_title">تنبيهات في وقتها</string>
-    <string name="permission_exact_body">بدونه قد يؤخر أندرويد تنبيهات الصلاة بضع دقائق.</string>
+    <string name="permission_exact_body">بدون هذا الإذن قد يؤخر أندرويد تنبيهات الصلاة بضع دقائق.</string>
     <string name="update_available_short">يتوفر إصدار جديد</string>
     <string name="daily_inspiration">إلهام اليوم</string>
     <string name="verse_of_the_day">آية اليوم</string>

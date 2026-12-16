@@ -85,7 +85,7 @@
     <string name="permission_notifications_title">Notifications</string>
     <string name="permission_notifications_body">Know when each adhan and iqama begins.</string>
     <string name="permission_exact_title">On-time alarms</string>
-    <string name="permission_exact_body">Without it, Android can delay prayer alerts by a few minutes.</string>
+    <string name="permission_exact_body">Without this permission, Android can delay prayer alerts by a few minutes.</string>
     <string name="update_available_short">A new version is available</string>
     <string name="daily_inspiration">Daily inspiration</string>
     <string name="verse_of_the_day">Verse of the day</string>

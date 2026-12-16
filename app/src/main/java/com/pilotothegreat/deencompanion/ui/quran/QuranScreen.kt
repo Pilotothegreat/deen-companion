@@ -97,8 +97,7 @@ fun QuranScreen(onOpenReader: (ReaderKey) -> Unit, viewModel: QuranViewModel = k
     val results by viewModel.results.collectAsStateWithLifecycle()
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val lastReadPage by viewModel.lastReadPage.collectAsStateWithLifecycle()
-    val khatma by viewModel.khatmaProgress.collectAsStateWithLifecycle()
-    val listReady by viewModel.listReady.collectAsStateWithLifecycle()
+    val surahCards by viewModel.surahCards.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var startingKhatma by rememberSaveable { mutableStateOf(false) }
 
@@ -135,8 +134,10 @@ fun QuranScreen(onOpenReader: (ReaderKey) -> Unit, viewModel: QuranViewModel = k
                         loaded == null -> LoadingBox(Modifier.padding(top = listTop))
                         query.isNotBlank() -> SearchResults(results, loaded, onOpenReader)
                         // Nothing for the beat it takes to read the position and the plan, rather than a list that jumps.
-                        tab == 0 && !listReady -> Unit
-                        tab == 0 -> SurahList(loaded, lastReadPage, khatma, onOpenReader, viewModel::cancelKhatma, scrollBehavior.state) { startingKhatma = true }
+                        tab == 0 && surahCards == null -> Unit
+                        tab == 0 -> surahCards?.let { cards ->
+                            SurahList(loaded, cards.lastReadPage, cards.khatma, onOpenReader, viewModel::cancelKhatma, scrollBehavior.state) { startingKhatma = true }
+                        }
                         tab == 1 -> JuzList(loaded, onOpenReader)
                         else -> BookmarkList(bookmarks, loaded, onOpenReader, viewModel::removeBookmark)
                     }
