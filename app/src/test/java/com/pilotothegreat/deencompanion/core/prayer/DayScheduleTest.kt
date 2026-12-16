@@ -72,4 +72,36 @@ class DayScheduleTest {
         val adjusted = DaySchedule.forDate(eve, makkah.copy(hijriAdjustment = 1)).adhan.getValue(Prayer.ISHA)
         assertEquals(plain.plusMinutes(30), adjusted)
     }
+
+    @Test fun ishaAfterMidnightIsStillNextUntilItArrives() {
+        // Oslo at midsummer: Isha of the 21st falls at about 00:12 on the 22nd. At 00:05 it is still ahead,
+        // and the widgets and the tile must not skip it for the 22nd's Fajr.
+        val oslo = PrayerConfig(
+            latitude = 59.9139, longitude = 10.7522, zone = ZoneId.of("Europe/Oslo"),
+            method = CalculationMethod.MWL, asrSchool = AsrSchool.STANDARD,
+            highLatitude = HighLatitudeMode.TWILIGHT_ANGLE,
+        )
+        val night = java.time.ZonedDateTime.of(2026, 6, 22, 0, 5, 0, 0, oslo.zone)
+        val next = DaySchedule.next(night, oslo)
+        assertEquals(Prayer.ISHA, next.prayer)
+        assertTrue(next.adhan.isAfter(night))
+    }
+
+    @Test fun anAlarmPastMidnightBelongsToTheDayItsAdhanWasOn() {
+        val oslo = PrayerConfig(
+            latitude = 59.9139, longitude = 10.7522, zone = ZoneId.of("Europe/Oslo"),
+            method = CalculationMethod.MWL, asrSchool = AsrSchool.STANDARD,
+            highLatitude = HighLatitudeMode.TWILIGHT_ANGLE,
+        )
+        val isha = DaySchedule.forDate(LocalDate.of(2026, 6, 21), oslo).adhan.getValue(Prayer.ISHA)
+        assertEquals(LocalDate.of(2026, 6, 22), isha.toLocalDate())
+        // The alarm for that adhan fires on the 22nd; it must still find the 21st's schedule.
+        val found = DaySchedule.forAlarm(isha, Prayer.ISHA, oslo)
+        assertEquals(LocalDate.of(2026, 6, 21), found.date)
+        // And its iqama, a quarter of an hour later, the same.
+        assertEquals(LocalDate.of(2026, 6, 21), DaySchedule.forAlarm(isha.plusMinutes(15), Prayer.ISHA, oslo).date)
+        // An ordinary prayer still resolves to its own day.
+        val fajr = DaySchedule.forDate(LocalDate.of(2026, 6, 22), oslo).adhan.getValue(Prayer.FAJR)
+        assertEquals(LocalDate.of(2026, 6, 22), DaySchedule.forAlarm(fajr, Prayer.FAJR, oslo).date)
+    }
 }

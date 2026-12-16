@@ -29,6 +29,11 @@ class PrayerAlarmScheduler(private val context: Context, private val settings: S
     fun canScheduleExact(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager?.canScheduleExactAlarms() == true
 
+    private companion object {
+        const val YESTERDAY_SLOT = 2
+        val DAY_SLOTS = 0..YESTERDAY_SLOT
+    }
+
     suspend fun reschedule() = lock.withLock {
         val manager = alarmManager ?: return@withLock
         cancelAll(manager)
@@ -41,8 +46,12 @@ class PrayerAlarmScheduler(private val context: Context, private val settings: S
         var insideQuiet = false
 
         val now = ZonedDateTime.now(current.zone)
-        for (day in 0..1) {
-            val schedule = DaySchedule.forDate(now.toLocalDate().plusDays(day.toLong()), current.prayerConfig)
+        // Today, tomorrow, and (as slot 2) yesterday: far north in summer Isha falls after midnight on the
+        // next civil date, so a reschedule at 00:05 still has yesterday's Isha ahead of it. Everything
+        // already past is skipped below, so for most people the third pass sets nothing.
+        for (day in DAY_SLOTS) {
+            val offset = if (day == YESTERDAY_SLOT) -1L else day.toLong()
+            val schedule = DaySchedule.forDate(now.toLocalDate().plusDays(offset), current.prayerConfig)
             if (current.notificationsEnabled) {
                 val sounds = current.sounds
                 for (prayer in Prayer.obligatory) {
@@ -124,7 +133,7 @@ class PrayerAlarmScheduler(private val context: Context, private val settings: S
     }
 
     private fun cancelAll(manager: AlarmManager) {
-        for (kind in AlarmKind.entries) for (day in 0..1) for (prayer in Prayer.entries) {
+        for (kind in AlarmKind.entries) for (day in DAY_SLOTS) for (prayer in Prayer.entries) {
             val pending = PendingIntent.getBroadcast(
                 context, requestCode(kind, day, prayer), PrayerAlarmReceiver.intent(context),
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,

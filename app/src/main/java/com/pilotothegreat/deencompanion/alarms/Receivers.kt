@@ -71,7 +71,7 @@ class PrayerAlarmReceiver : BroadcastReceiver(), KoinComponent {
                     kind == AlarmKind.SILENCE_START -> QuietDuringPrayer.silence(context)
                     kind == AlarmKind.SILENCE_END -> QuietDuringPrayer.restore(context)
                     current.notificationsEnabled && prayer !in current.mutedPrayers ->
-                        onPrayerAlarm(context, current, kind, prayer)
+                        onPrayerAlarm(context, current, kind, prayer, scheduledAt)
                 }
             }
             scheduler.reschedule()
@@ -83,13 +83,15 @@ class PrayerAlarmReceiver : BroadcastReceiver(), KoinComponent {
      * The adhan, its countdown and the iqama, as one notification that changes rather than three
      * that pile up.
      */
-    private fun onPrayerAlarm(context: Context, current: AppSettings, kind: AlarmKind, prayer: Prayer) {
+    private fun onPrayerAlarm(context: Context, current: AppSettings, kind: AlarmKind, prayer: Prayer, scheduledAt: Long) {
         if (kind == AlarmKind.PRE_PRAYER) {
             Notifications.showPreReminder(context, current.appLanguage, prayer)
             return
         }
         val now = ZonedDateTime.now(current.zone)
-        val schedule = DaySchedule.forDate(now.toLocalDate(), current.prayerConfig)
+        val alarmTime = scheduledAt.takeIf { it > 0 }
+            ?.let { java.time.Instant.ofEpochMilli(it).atZone(current.zone) } ?: now
+        val schedule = DaySchedule.forAlarm(alarmTime, prayer, current.prayerConfig)
         val adhanAt = schedule.adhan[prayer]?.toInstant()?.toEpochMilli() ?: return
         val iqamaAt = schedule.iqama[prayer]
             ?.takeUnless { current.smart.isTravelling }

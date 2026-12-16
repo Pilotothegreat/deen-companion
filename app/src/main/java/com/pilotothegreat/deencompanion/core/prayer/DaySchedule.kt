@@ -119,9 +119,28 @@ object DaySchedule {
         }
     }
 
+    /**
+     * The schedule the alarm at [at] belongs to. The civil date can have rolled over between the adhan
+     * and its iqama or reminders (Isha at 23:50, iqama at 00:05), or the adhan itself can fall after
+     * midnight, so "today's" schedule is not always the right one: take the day whose adhan for
+     * [prayer] is nearest to [at].
+     */
+    fun forAlarm(at: ZonedDateTime, prayer: Prayer, config: PrayerConfig): PrayerSchedule {
+        val local = at.withZoneSameInstant(config.zone)
+        return (-1L..1L)
+            .map { forDate(local.toLocalDate().plusDays(it), config) }
+            .minBy { kotlin.math.abs(java.time.Duration.between(it.adhan.getValue(prayer), local).toMillis()) }
+    }
+
     /** The next obligatory prayer after [now]; after Isha this is tomorrow's Fajr. */
     fun next(now: ZonedDateTime, config: PrayerConfig): NextPrayer {
         val local = now.withZoneSameInstant(config.zone)
+        // Far north in summer Isha falls after midnight, on the next civil date: yesterday's Isha can
+        // still be ahead at 00:05.
+        val yesterday = forDate(local.toLocalDate().minusDays(1), config)
+        Prayer.obligatory.firstOrNull { yesterday.adhan.getValue(it).isAfter(local) }?.let {
+            return NextPrayer(it, yesterday.adhan.getValue(it), yesterday.iqama[it])
+        }
         val today = forDate(local.toLocalDate(), config)
         Prayer.obligatory.firstOrNull { today.adhan.getValue(it).isAfter(local) }?.let {
             return NextPrayer(it, today.adhan.getValue(it), today.iqama[it])
