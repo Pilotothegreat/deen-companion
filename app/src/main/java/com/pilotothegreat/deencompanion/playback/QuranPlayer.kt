@@ -247,7 +247,7 @@ class QuranPlayer(
             range = repeatRange,
             continueToNextSurah = prefs.continuous,
         )
-        if (RepeatPlan.unitRestarted(step)) repeatsDone++ else repeatsDone = 0
+        repeatsDone = RepeatPlan.repeatsAfter(step, finished, surah.verses.lastIndex, prefs.mode, repeatRange, repeatsDone)
         _state.update { it.copy(repeatsDone = repeatsDone) }
         when (step) {
             is PlaybackStep.SeekTo -> {

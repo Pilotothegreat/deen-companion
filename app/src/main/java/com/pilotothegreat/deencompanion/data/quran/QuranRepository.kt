@@ -115,14 +115,11 @@ class QuranRepository(private val context: Context, private val bookmarkDao: Boo
     private companion object {
         /** Below this, a query searches surah names only. */
         const val MIN_VERSE_QUERY = 2
-
-        /** Below this, a word is too short to be anyone's idea of a surah's name. */
-        const val MIN_NAME_QUERY = 3
     }
 
     private val lock = Mutex()
     @Volatile private var cached: Quran? = null
-    @Volatile private var searchIndex: List<String>? = null
+    @Volatile private var searchIndex: List<Pair<String, String>>? = null
 
     /**
      * The mushaf with [translationId] alongside it. The Arabic is parsed once; switching translation
@@ -166,26 +163,29 @@ class QuranRepository(private val context: Context, private val bookmarkDao: Boo
         )
         val destinations = parsed.destinations.mapNotNull { resolve(quran, it) }
 
-        val normalized = ArabicText.normalize(parsed.text).trim()
+        val normalized = ArabicText.searchKey(parsed.text)
+        // The length that counts is what was typed. Two letters (لا, ما, إن) are a word; only one is not.
+        val typedLength = ArabicText.normalize(parsed.text).trim().length
         if (normalized.isEmpty()) return@withContext QuranSearchResults(destinations, emptyList(), emptyList())
 
         val named = destinations.mapNotNull { (it.destination as? QuranDestination.SurahStart)?.surah }.toSet()
         val surahs = quran.surahs.filter {
             it.number !in named &&
-                (it.nameEnglish.contains(normalized, ignoreCase = true) || ArabicText.normalize(it.nameArabic).contains(normalized))
+                (it.nameEnglish.contains(normalized, ignoreCase = true) || ArabicText.indexKeys(it.nameArabic).let { (read, written) -> read.contains(normalized) || written.contains(normalized) })
         }
         // One letter is a reasonable way to look for a surah and a hopeless way to look through six
         // thousand ayahs, which would match nearly all of them and take a moment doing it.
-        if (normalized.length < MIN_VERSE_QUERY) return@withContext QuranSearchResults(destinations, surahs, emptyList())
+        if (typedLength < MIN_VERSE_QUERY) return@withContext QuranSearchResults(destinations, surahs, emptyList())
 
-        val index = searchIndex ?: quran.surahs.flatMap { s -> s.verses.map { ArabicText.normalize(it.text) } }
+        val index = searchIndex ?: quran.surahs.flatMap { s -> s.verses.map { ArabicText.indexKeys(it.text) } }
             .also { searchIndex = it }
         val arabic = ArrayList<VerseMatch>()
         val translated = ArrayList<VerseMatch>()
         var i = 0
         for (surah in quran.surahs) {
             for (verse in surah.verses) {
-                val arabicHit = index[i++].contains(normalized)
+                val (read, written) = index[i++]
+                val arabicHit = read.contains(normalized) || written.contains(normalized)
                 val translationHit = !arabicHit && verse.translation.contains(normalized, ignoreCase = true)
                 if (arabicHit) {
                     arabic += VerseMatch(verse, ArabicText.findMatch(verse.text, parsed.text), null)
@@ -201,23 +201,8 @@ class QuranRepository(private val context: Context, private val bookmarkDao: Boo
     }
 
     /** The surah a name belongs to: its transliteration, its Arabic name, or a spelling people use. */
-    private fun surahNamed(quran: Quran, name: String): Int? {
-        val folded = QuranQuery.fold(name).replace(" ", "")
-        if (folded.length < MIN_NAME_QUERY) return null
-        SurahNames.ALIASES[folded]?.let { return it }
-        return quran.surahs.firstOrNull { surah ->
-            val english = QuranQuery.fold(surah.nameEnglish).replace(" ", "")
-            val arabic = QuranQuery.fold(surah.nameArabic).replace(" ", "")
-            folded == english || folded == arabic ||
-                folded == english.removeArticle() || folded == arabic.removePrefix("ال")
-        }?.number
-    }
-
-    /** "al baqarah" and "baqarah" are the same surah; so are "an nas" and "nas". */
-    private fun String.removeArticle(): String =
-        listOf("al", "ash", "adh", "ath", "ad", "an", "ar", "as", "at", "az").firstNotNullOfOrNull { article ->
-            removePrefix(article).takeIf { it.length != length }
-        } ?: this
+    private fun surahNamed(quran: Quran, name: String): Int? =
+        SurahNames.find(name, quran.surahs.map { it.nameEnglish to it.nameArabic })
 
     private fun resolve(quran: Quran, destination: QuranDestination): ResolvedDestination? = when (destination) {
         is QuranDestination.Ayah -> quran.verse(destination.surah, destination.ayah)

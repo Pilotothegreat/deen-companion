@@ -9,6 +9,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.pilotothegreat.deencompanion.core.quran.QuranDestination
 import com.pilotothegreat.deencompanion.core.text.ArabicText
 import com.pilotothegreat.deencompanion.data.db.AppDatabase
 import com.pilotothegreat.deencompanion.data.db.MIGRATION_6_7
@@ -107,7 +108,20 @@ class QuranRepositoryTest {
     }
 
     @Test fun searchFindsSurahsByName() = runTest {
-        assertEquals(18, repository.search("kahf").surahs.first().number)
+        // A name that is a whole surah's name is a destination, listed once and not again among the surahs.
+        val found = repository.search("kahf")
+        assertEquals(QuranDestination.SurahStart(18), found.destinations.first().destination)
+        // A part of a name is a search through the names.
+        assertEquals(18, repository.search("kah").surahs.first().number)
+        assertEquals(2, (repository.search("al-baqarah").destinations.first().destination as QuranDestination.SurahStart).surah)
+    }
+
+    @Test fun searchFindsAyahsForTwoLetterWords() = runTest {
+        listOf("لا", "ما", "إن").forEach { word ->
+            assertTrue("$word should search the ayahs", repository.search(word).verses.isNotEmpty())
+        }
+        // One typed letter still only looks through the surah names.
+        assertTrue(repository.search("ا").verses.isEmpty())
     }
 
     @Test fun bookmarksRoundTrip() = runTest {

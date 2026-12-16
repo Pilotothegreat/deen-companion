@@ -27,6 +27,7 @@ import com.pilotothegreat.deencompanion.data.update.UpdateCheckWorker
 import com.pilotothegreat.deencompanion.data.settings.AppLanguage
 import com.pilotothegreat.deencompanion.data.settings.SettingsRepository
 import com.pilotothegreat.deencompanion.data.settings.SoundSettings
+import com.pilotothegreat.deencompanion.data.quran.KhatmaRepository
 import com.pilotothegreat.deencompanion.data.tasbih.TasbihRepository
 import com.pilotothegreat.deencompanion.di.appModule
 import com.pilotothegreat.deencompanion.widget.WidgetKind
@@ -61,6 +62,7 @@ class DeenApplication : Application(), Configuration.Provider {
     private val settings: SettingsRepository by inject()
     private val tasbih: TasbihRepository by inject()
     private val athkar: AthkarRepository by inject()
+    private val khatma: KhatmaRepository by inject()
     private val scheduler: PrayerAlarmScheduler by inject()
 
     // WorkManager initializes on first use instead of through its startup provider.
@@ -205,6 +207,11 @@ class DeenApplication : Application(), Configuration.Provider {
         }
         appScope.launch {
             athkar.progress.drop(1).debounce(500).collectLatest { WidgetUpdater.update(this@DeenApplication, WidgetKind.ATHKAR_NOW) }
+        }
+        // Starting, reading on and cancelling a khatma change what its widget says, and none of them touches
+        // the settings. Page turns come in a run, so they are debounced like a count of the tasbih.
+        appScope.launch {
+            khatma.plan.distinctUntilChanged().drop(1).debounce(500).collectLatest { WidgetUpdater.refresh(this@DeenApplication, WidgetKind.KHATMA) }
         }
         // The widget picker's previews are in the app's language and colours, so they follow both.
         appScope.launch {

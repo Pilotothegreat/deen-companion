@@ -105,6 +105,22 @@ class QuranQueryTest {
         assertEquals("the", parse("the").text)
     }
 
+    @Test fun aFillerWordInsideAPhraseIsPartOfThePhrase() {
+        // "في" and "من" are fillers at the edge of a question and ordinary words of an ayah in the middle.
+        assertEquals("ربنا اتنا في الدنيا حسنه", parse("ربنا آتنا في الدنيا حسنة").text)
+        assertEquals("ان الله مع الصابرين", parse("إن الله مع الصابرين").text)
+        assertEquals("رب ما في السموات", parse("رب ما في السموات").text)
+        assertEquals("sun and the moon", parse("the sun and the moon").text)
+        assertEquals("patience in hardship", parse("verse about patience in hardship").text)
+    }
+
+    @Test fun fillerWordsAtEitherEndAreStillDropped() {
+        assertEquals("patience", parse("verse about patience").text)
+        assertEquals("patience", parse("patience verse please").text)
+        assertEquals("الصبر", parse("اين ايه الصبر").text)
+        assertEquals("في", parse("في").text)
+    }
+
     @Test fun theTextIsStillSearchedWhenTheQueryNamedAPlace() {
         val parsed = parse("ayat al kursi")
         assertTrue("a named passage still leaves something to look for", parsed.text.isNotEmpty())

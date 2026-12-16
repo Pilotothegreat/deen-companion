@@ -81,6 +81,35 @@ object SurahNames {
         "nasr" to 110, "masad" to 111, "lahab" to 111, "اللهب" to 111,
         "tawhid" to 112, "altawhid" to 112, "التوحيد" to 112, "samad" to 112, "الصمد" to 112,
     )
+
+    /** Below this, a word is too short to be anyone's idea of a surah's name. */
+    private const val MIN_NAME_QUERY = 3
+
+    private val ARTICLES = listOf("al", "ash", "adh", "ath", "ad", "an", "ar", "as", "at", "az")
+
+    /** A name with its spaces, hyphens and apostrophes taken out: "Al-Baqarah" and "al baqarah" are one. */
+    private fun squash(name: String): String = QuranQuery.fold(name).filter { it.isLetterOrDigit() }
+
+    /**
+     * The surah a name belongs to: its transliteration or Arabic name as the mushaf gives them, with or
+     * without the article ("al baqarah", "baqarah", "an-nas", "nas"), or one of [ALIASES].
+     *
+     * @param surahs each surah's transliterated and Arabic name, in order from surah 1
+     */
+    fun find(name: String, surahs: List<Pair<String, String>>): Int? {
+        val folded = squash(name)
+        if (folded.length < MIN_NAME_QUERY) return null
+        ALIASES[folded]?.let { return it }
+        val index = surahs.indexOfFirst { (english, arabic) ->
+            val latin = squash(english)
+            val script = squash(arabic)
+            folded == latin || folded == script || folded == latin.removeArticle() || folded == script.removePrefix("ال")
+        }
+        return if (index >= 0) index + 1 else null
+    }
+
+    private fun String.removeArticle(): String =
+        ARTICLES.firstNotNullOfOrNull { article -> removePrefix(article).takeIf { it.length != length } } ?: this
 }
 
 /** A place in the mushaf that a query names outright, rather than something to look for in the text. */
@@ -117,8 +146,8 @@ object QuranQuery {
     private const val MAX_DESTINATIONS = 4
 
     /**
-     * Words that only frame the question. Stripping them is what lets a sentence be searched: the ayah
-     * is about patience, it does not contain the words "show me the verse about".
+     * Words that only frame the question. Stripping them from the ends of a query is what lets a sentence
+     * be searched: the ayah is about patience, it does not contain the words "show me the verse about".
      */
     private val FILLER = setOf(
         "show", "me", "the", "a", "an", "please", "find", "search", "look", "for", "read", "open", "go",
@@ -148,7 +177,7 @@ object QuranQuery {
         surahNamed: (String) -> Int?,
     ): ParsedQuery {
         val folded = fold(raw)
-        if (folded.isEmpty()) return ParsedQuery(emptyList(), raw.trim())
+        if (folded.isEmpty()) return ParsedQuery(emptyList(), ArabicText.ordinarySpelling(raw.trim()))
         val destinations = LinkedHashSet<QuranDestination>()
 
         namedPassages(folded).forEach { destinations += QuranDestination.Ayah(it.surah, it.ayah, it) }
@@ -163,7 +192,7 @@ object QuranQuery {
     /** Lowercased, in ASCII digits, without Arabic diacritics or the punctuation between words. */
     fun fold(raw: String): String {
         val ascii = Numerals.toAscii(raw)
-        val normalized = ArabicText.normalize(ascii)
+        val normalized = ArabicText.normalize(ArabicText.ordinarySpelling(ascii))
         return buildString(normalized.length) {
             for (c in normalized) {
                 when {
@@ -242,13 +271,16 @@ object QuranQuery {
     /**
      * What is left to look for in the text.
      *
-     * The framing words go, and if that empties the query it is searched as it was typed: someone who
-     * types "the" means "the", however unhelpful the result.
+     * The framing words go from the two ends only: "show me the verse about patience" is asking for
+     * patience, but the "in" of "ربنا آتنا في الدنيا حسنة" is a word of the ayah and stays. If that empties
+     * the query it is searched as it was typed: someone who types "the" means "the", however unhelpful
+     * the result.
      */
     private fun textOf(raw: String, folded: String): String {
-        val kept = folded.split(' ').filterNot { it in FILLER || it.isBlank() }
+        val words = folded.split(' ').filter { it.isNotBlank() }
+        val kept = words.dropWhile { it in FILLER }.dropLastWhile { it in FILLER }
         val text = kept.joinToString(" ")
-        return if (text.length >= MIN_TEXT) text else raw.trim()
+        return if (text.length >= MIN_TEXT) text else ArabicText.ordinarySpelling(raw.trim())
     }
 
     /** Below this many characters a query is too short to be treated as the start of a passage's name. */

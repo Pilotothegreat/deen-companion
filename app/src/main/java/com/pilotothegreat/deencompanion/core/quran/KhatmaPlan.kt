@@ -36,8 +36,11 @@ data class KhatmaProgress(
     val isOnTrack: Boolean get() = pagesBehind == 0
     /** 0f..1f, for the progress ring. */
     val fraction: Float get() = if (pagesTotal <= 0) 0f else (pagesRead.toFloat() / pagesTotal).coerceIn(0f, 1f)
-    /** Pages still to read today to catch up, including today's own share. */
-    val pagesDueToday: Int get() = if (isComplete) 0 else (targetPage - currentPage + pagesPerDay).coerceIn(0, pagesTotal)
+    /**
+     * Pages still to read to reach the target: today's own share and anything missed before it.
+     * [targetPage] already stands at the end of today's share, so nothing is added to it.
+     */
+    val pagesDueToday: Int get() = if (isComplete) 0 else pagesBehind.coerceAtMost(pagesTotal)
 }
 
 object KhatmaPlan {
