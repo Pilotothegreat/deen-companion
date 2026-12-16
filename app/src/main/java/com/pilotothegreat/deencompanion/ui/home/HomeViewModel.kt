@@ -8,7 +8,7 @@ import com.pilotothegreat.deencompanion.core.analytics.UsageEvent
 import com.pilotothegreat.deencompanion.core.athkar.AthkarCategory
 import com.pilotothegreat.deencompanion.core.athkar.AthkarSchedule
 import com.pilotothegreat.deencompanion.core.athkar.DayProgress
-import com.pilotothegreat.deencompanion.core.calendar.HijriCalendar
+import com.pilotothegreat.deencompanion.core.calendar.HijriClock
 import com.pilotothegreat.deencompanion.core.moment.Moment
 import com.pilotothegreat.deencompanion.core.prayer.DaySchedule
 import com.pilotothegreat.deencompanion.core.prayer.NextPrayer
@@ -111,14 +111,14 @@ class HomeViewModel(
      * page last read, a moment sent away, the reciter — are blanked first, so turning a page in the
      * mushaf no longer recomposes Today behind it. A minute's resolution is plenty to notice midnight.
      */
-    val content: StateFlow<HomeContent?> = combine(settings.settings.map { it.forToday() }, minutes) { s, _ -> s to LocalDate.now(s.zone) }
+    val content: StateFlow<HomeContent?> = combine(settings.settings.map { it.forToday() }, minutes) { s, _ ->
+        // The Hijri date turns at Maghrib, so it is part of what decides whether to rebuild.
+        val now = ZonedDateTime.now(s.zone)
+        Triple(s, now.toLocalDate(), HijriClock.dateNow(now, s.prayerConfig, s.hijriAdjustment, s.smart.hijriDayStartsAtMaghrib))
+    }
         .distinctUntilChanged()
-        .map { (s, date) ->
-            HomeContent(
-                settings = s,
-                today = DaySchedule.forDate(date, s.prayerConfig),
-                hijri = HijriCalendar.date(date, s.hijriAdjustment),
-            )
+        .map { (s, date, hijri) ->
+            HomeContent(settings = s, today = DaySchedule.forDate(date, s.prayerConfig), hijri = hijri)
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

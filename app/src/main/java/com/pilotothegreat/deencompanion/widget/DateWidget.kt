@@ -30,10 +30,11 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import com.pilotothegreat.deencompanion.R
-import com.pilotothegreat.deencompanion.core.calendar.HijriCalendar
+import com.pilotothegreat.deencompanion.core.calendar.HijriClock
 import com.pilotothegreat.deencompanion.data.settings.AppLanguage
 import com.pilotothegreat.deencompanion.ui.common.Formatters
 import java.time.LocalDate
+import java.time.ZonedDateTime
 
 internal data class DateWidgetState(
     val dynamic: Boolean,
@@ -48,7 +49,7 @@ internal data class DateWidgetState(
             val res = AppLanguage.localizedContext(context, settings.appLanguage)
             val locale = AppLanguage.locale(settings.appLanguage)
             val today = LocalDate.now(settings.zone)
-            val hijri = HijriCalendar.date(today, settings.hijriAdjustment)
+            val hijri = HijriClock.dateNow(ZonedDateTime.now(settings.zone), settings.prayerConfig, settings.hijriAdjustment, settings.smart.hijriDayStartsAtMaghrib)
             return DateWidgetState(
                 dynamic = settings.dynamicColor,
                 hijri = hijri?.let { res.getString(R.string.hijri_date, Formatters.hijri(it, locale)) }.orEmpty(),

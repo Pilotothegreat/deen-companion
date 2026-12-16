@@ -35,7 +35,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import com.pilotothegreat.deencompanion.core.calendar.HijriCalendar
+import com.pilotothegreat.deencompanion.core.calendar.HijriClock
 import com.pilotothegreat.deencompanion.core.moment.MomentEngine
 import com.pilotothegreat.deencompanion.core.moment.MomentKind
 import com.pilotothegreat.deencompanion.data.settings.AppLanguage
@@ -65,7 +65,7 @@ internal data class MomentWidgetState(
                 // Nothing to say, so it says the date rather than a placeholder. A widget that
                 // announces its own emptiness is worse than one that is quietly useful.
                 val now = ZonedDateTime.now(settings.zone)
-                val hijri = HijriCalendar.date(LocalDate.now(settings.zone), settings.hijriAdjustment)
+                val hijri = HijriClock.dateNow(now, settings.prayerConfig, settings.hijriAdjustment, settings.smart.hijriDayStartsAtMaghrib)
                 return MomentWidgetState(
                     dynamic = settings.dynamicColor,
                     title = hijri?.let { Formatters.hijri(it, locale) }.orEmpty(),
