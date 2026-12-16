@@ -6,6 +6,7 @@ composeBom = "2026.09.00"
 material3 = "1.5.0-alpha28"
 graphicsShapes = "1.1.0"
 haze = "2.1.0"
+backdrop = "2.0.1"
 coreKtx = "1.18.0"
 appcompat = "1.8.0"
 activityCompose = "1.13.0"
@@ -44,6 +45,7 @@ androidx-graphics-shapes = { module = "androidx.graphics:graphics-shapes", versi
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 haze-blur-materials = { module = "dev.chrisbanes.haze:haze-blur-materials", version.ref = "haze" }
+backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
 
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }

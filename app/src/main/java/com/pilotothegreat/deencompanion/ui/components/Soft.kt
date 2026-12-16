@@ -17,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -43,6 +45,12 @@ val LocalFrost = staticCompositionLocalOf<HazeState?> { null }
  * under them, so its rows slide beneath the frost instead of being cut off at a line.
  */
 val LocalListTop = androidx.compose.runtime.compositionLocalOf { 0.dp }
+
+/**
+ * The same sky and screen, captured as a layer the floating bar can bend and not only blur: real refraction at its
+ * rim, as Android 13 and later can draw it. Null below that, and where the person asked for a plainer look.
+ */
+val LocalGlassBackdrop = staticCompositionLocalOf<com.kyant.backdrop.backdrops.LayerBackdrop?> { null }
 
 /** The sky and the screen over it together, for the floating bar to blur, as a phone's dock blurs its wallpaper. */
 val LocalChrome = staticCompositionLocalOf<HazeState?> { null }
@@ -159,26 +167,41 @@ fun Modifier.glass(state: HazeState?, shape: Shape, tint: Float = 0.5f, rim: Boo
  * Lay it over the page's content, after it, with the height the scaffold gives the top bar.
  */
 @Composable
-fun HeaderFrost(state: HazeState, barHeight: androidx.compose.ui.unit.Dp) {
-    // Within the header's own height, full frost through its upper part, fading to
-    // clear at its lower edge. Nothing below the header is touched, so a page at rest is never blurred.
-    val total = barHeight
-    val solid = HEADER_SOLID
+fun HeaderFrost(state: HazeState, barHeight: androidx.compose.ui.unit.Dp, reveal: () -> Float = { 1f }) {
+    // Full frost through the whole bar, status bar and the line of text at its foot included, then a fade
+    // that runs on below the bar for [HEADER_FADE]. The fade had been inside the bar, and so lay under
+    // its last line of text, which showed the rows beneath it sharp; a fade that starts at the bar's own
+    // edge also reads as a line across the page. The layout still reports the bar's height, so nothing
+    // moves: only the frost is drawn past it.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val barPx = with(density) { barHeight.roundToPx() }
+    val fadePx = with(density) { HEADER_FADE.roundToPx() }
+    val total = barPx + fadePx
+    val solid = if (total == 0) 1f else barPx.toFloat() / total
     androidx.compose.foundation.layout.Box(
         Modifier
             .fillMaxWidth()
-            .height(total)
+            // Strength follows the scroll ([reveal], 0 to 1): a page at rest has nothing under its header to
+            // frost, and a veil drawn over empty sky or the top of the first card is only a smudge.
+            .graphicsLayer { alpha = reveal() }
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints.copy(minHeight = total, maxHeight = total))
+                layout(placeable.width, barPx) { placeable.place(0, 0) }
+            }
             .headerFrost(state, solid),
     )
 }
+
+/** How far the frost carries on, fading, below a header's own edge. */
+private val HEADER_FADE = 40.dp
 
 @Composable
 private fun Modifier.headerFrost(state: HazeState, solid: Float): Modifier {
     val page = MaterialTheme.colorScheme.background
     val style = remember(page, solid) {
         val veil = Brush.verticalGradient(
-            0f to page.copy(alpha = 0.82f),
-            solid to page.copy(alpha = 0.7f),
+            0f to page.copy(alpha = 0.9f),
+            solid to page.copy(alpha = 0.8f),
             1f to page.copy(alpha = 0f),
         )
         HazeBlurStyle {
@@ -205,12 +228,19 @@ private fun Modifier.headerFrost(state: HazeState, solid: Float): Modifier {
     return hazeBlur(input = HazeInput.Sources(state), style = style)
 }
 
-/** The share of the header, from its top, that is fully frosted before the fade begins. */
-private const val HEADER_SOLID = 0.82f
-
 /**
  * Haze's progressive blur is a runtime shader, which Android has from 13 on. Robolectric's renderer
  * cannot build one either, and an exception there would end the render tests.
  */
 private val progressiveBlurAvailable: Boolean =
     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && android.os.Build.FINGERPRINT != "robolectric"
+
+/**
+ * How much of a header's frost to show, from a top bar's scroll state: none while the page is at rest, all of it by the
+ * time the content has moved [distance] under the bar. Passed to [HeaderFrost] as its `reveal`.
+ */
+@Composable
+fun rememberFrostReveal(state: androidx.compose.material3.TopAppBarState, distance: androidx.compose.ui.unit.Dp = 24.dp): () -> Float {
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { distance.toPx() }
+    return { (-state.contentOffset / px).coerceIn(0f, 1f) }
+}

@@ -8,6 +8,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.height
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
+import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.layout.Arrangement
@@ -140,7 +141,7 @@ fun HadithScreen(onOpenBook: (String) -> Unit, viewModel: HadithViewModel = koin
                     }
                 }
             }
-            HeaderFrost(header, listTop)
+            HeaderFrost(header, listTop, rememberFrostReveal(scrollBehavior.state))
             Column(Modifier.padding(top = headerTop).onSizeChanged { controlsHeight = it.height }) {
                 SearchField(
                     query = query,

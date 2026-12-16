@@ -6,6 +6,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalDensity
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
+import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
 import android.Manifest
@@ -369,7 +370,7 @@ fun HomeScreen(
             }
         }
         // The frosted header over the page; drawn after the page, under the title.
-        HeaderFrost(header, headerTop)
+        HeaderFrost(header, headerTop, rememberFrostReveal(scrollBehavior.state))
     }
 }
 
