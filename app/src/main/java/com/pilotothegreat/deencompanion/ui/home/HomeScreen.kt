@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalDensity
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
 import com.pilotothegreat.deencompanion.ui.components.HoldTopOnInsert
+import com.pilotothegreat.deencompanion.ui.components.ScrollToTopOnReselect
 import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
@@ -178,6 +179,7 @@ fun HomeScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     listState.HoldTopOnInsert()
+    listState.ScrollToTopOnReselect(com.pilotothegreat.deencompanion.ui.navigation.TopLevel.HOME, scrollBehavior.state)
     // The header is glass over the day: the list scrolls under it and shows through, blurred.
     val header = rememberHazeState()
     // The header's own height, measured. Scaffold's padding is updated during layout without a

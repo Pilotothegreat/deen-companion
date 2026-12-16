@@ -65,7 +65,7 @@ internal data class QiblaWidgetState(
                 bearing = bearing.toFloat(),
                 degrees = res.getString(R.string.degrees, Formatters.number(bearing.roundToInt(), locale)),
                 fromNorth = res.getString(R.string.widget_qibla_from_north),
-                distance = res.getString(R.string.widget_qibla_distance, Formatters.number(km.roundToInt(), locale)),
+                distance = res.getString(R.string.widget_qibla_distance, Formatters.grouped(km.roundToInt(), locale)),
             )
         }
     }

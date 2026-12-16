@@ -90,6 +90,7 @@ import com.pilotothegreat.deencompanion.ui.navigation.AthkarKey
 import com.pilotothegreat.deencompanion.ui.navigation.AthkarSessionKey
 import com.pilotothegreat.deencompanion.ui.navigation.FloatingBarClearance
 import com.pilotothegreat.deencompanion.ui.navigation.FloatingNavBar
+import com.pilotothegreat.deencompanion.ui.navigation.LocalTabReselect
 import com.pilotothegreat.deencompanion.ui.navigation.HadithBookKey
 import com.pilotothegreat.deencompanion.ui.navigation.HadithKey
 import com.pilotothegreat.deencompanion.ui.navigation.HomeKey
@@ -239,6 +240,7 @@ fun DeenApp(settings: AppSettings, destination: NavKey? = null, onDestinationOpe
             LocalFrost provides frost,
             LocalChrome provides chrome,
             LocalSky provides sky,
+            LocalTabReselect provides navigator.reselected,
         ) {
             Box(Modifier.fillMaxSize().nestedScroll(barScroll)) {
               // Everything the bar floats over, and not the bar itself: the page paints its own colour under it so

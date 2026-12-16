@@ -204,7 +204,7 @@ fun QiblaScreen(onBack: () -> Unit, viewModel: QiblaViewModel = koinViewModel())
                 StatCard(stringResource(R.string.qibla_bearing_label), stringResource(R.string.degrees, bearingText), Modifier.weight(1f))
                 StatCard(
                     stringResource(R.string.qibla_distance_label),
-                    stringResource(R.string.kilometers, Formatters.number(qibla.distanceKm.roundToInt(), locale)),
+                    stringResource(R.string.kilometers, Formatters.grouped(qibla.distanceKm.roundToInt(), locale)),
                     Modifier.weight(1f),
                 )
             }

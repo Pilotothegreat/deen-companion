@@ -79,4 +79,8 @@ object Numerals {
     }
 
     fun format(number: Int, locale: Locale): String = localize(number.toString(), locale)
+
+    /** For distances and counts that reach four digits: 1,901 km reads faster than 1901 km. */
+    fun grouped(number: Int, locale: Locale): String =
+        localize(java.text.NumberFormat.getIntegerInstance(Locale.ENGLISH).format(number), locale)
 }

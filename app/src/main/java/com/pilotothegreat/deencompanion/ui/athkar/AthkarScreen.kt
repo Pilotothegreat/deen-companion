@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalDensity
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
 import com.pilotothegreat.deencompanion.ui.components.HoldTopOnInsert
+import com.pilotothegreat.deencompanion.ui.components.ScrollToTopOnReselect
 import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
@@ -127,6 +128,7 @@ fun AthkarScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     listState.HoldTopOnInsert()
+    listState.ScrollToTopOnReselect(com.pilotothegreat.deencompanion.ui.navigation.TopLevel.ATHKAR, scrollBehavior.state)
     val header = rememberHazeState()
     // The header's own height, measured. Scaffold's padding is updated during layout without a
     // recomposition, so a list that read it on the first frame kept no room for the header on a device.

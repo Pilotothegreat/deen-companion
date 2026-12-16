@@ -105,7 +105,7 @@
     <string name="update_available_short">يتوفر إصدار جديد</string>
     <string name="daily_inspiration">إلهام اليوم</string>
     <string name="verse_of_the_day">آية اليوم</string>
-    <string name="qibla_summary">%1$s° من الشمال · %2$s كم إلى مكة</string>
+    <string name="qibla_summary">%1$s° من الشمال\n%2$s كم إلى مكة</string>
 
     <!-- Tasbih -->
     <string name="tasbih_counter">التسبيح</string>

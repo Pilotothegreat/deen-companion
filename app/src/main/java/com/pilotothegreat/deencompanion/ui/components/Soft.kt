@@ -283,3 +283,26 @@ fun androidx.compose.foundation.lazy.LazyListState.HoldTopOnInsert() {
         }
     }
 }
+
+/**
+ * The tab's own button, pressed again on its first screen, takes the list back to its top and the
+ * large title back to full size: the way a phone's status bar tap does.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun androidx.compose.foundation.lazy.LazyListState.ScrollToTopOnReselect(
+    tab: com.pilotothegreat.deencompanion.ui.navigation.TopLevel,
+    bar: androidx.compose.material3.TopAppBarState,
+) {
+    val list = this
+    val reselected = com.pilotothegreat.deencompanion.ui.navigation.LocalTabReselect.current
+    LaunchedEffect(list, tab) {
+        reselected.collect {
+            if (it == tab) {
+                bar.heightOffset = 0f
+                bar.contentOffset = 0f
+                list.animateScrollToItem(0)
+            }
+        }
+    }
+}

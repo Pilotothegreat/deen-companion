@@ -482,7 +482,7 @@ fun QiblaShortcut(location: SavedLocation, locale: Locale, onOpen: () -> Unit) {
                     stringResource(
                         R.string.qibla_summary,
                         Formatters.number(bearing.roundToInt(), locale),
-                        Formatters.number(distance.roundToInt(), locale),
+                        Formatters.grouped(distance.roundToInt(), locale),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
