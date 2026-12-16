@@ -9,6 +9,7 @@ import com.batoulapps.adhan2.Madhab
 import com.batoulapps.adhan2.PrayerAdjustments
 import com.batoulapps.adhan2.SunnahTimes
 import com.batoulapps.adhan2.data.DateComponents
+import com.pilotothegreat.deencompanion.core.astro.SolarEvents
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -151,12 +152,25 @@ object PrayerEngine {
             ?.withZoneSameInstant(zone)
             ?: times.maghrib.at(zone)
 
+        // Asr from the sun at Asr itself. The library reads the declination at the start of the day,
+        // which puts Asr up to five minutes out in the north; the method's own and the reader's
+        // adjustments are added to the exact time exactly as the library adds them. Oman is left as it
+        // was: that method is defined by its fit to the ministry's published tables, made with the
+        // library's Asr, and the two differ by a minute on about a third of the days.
+        val asr = SolarEvents.asr(date, latitude, longitude, if (asrSchool == AsrSchool.HANAFI) 2 else 1)
+            ?.takeIf { method != CalculationMethod.OMAN }
+            ?.let { minutes ->
+                val adjust = params.methodAdjustments.asr + params.prayerAdjustments.asr
+                date.atStartOfDay(ZoneOffset.UTC).plusSeconds((minutes * 60).roundToLong() + adjust * 60L + 30)
+                    .truncatedTo(ChronoUnit.MINUTES).withZoneSameInstant(zone)
+            } ?: times.asr.at(zone)
+
         return DayTimes(
             adhan = mapOf(
                 Prayer.FAJR to times.fajr.at(zone),
                 Prayer.SUNRISE to times.sunrise.at(zone),
                 Prayer.DHUHR to times.dhuhr.at(zone),
-                Prayer.ASR to times.asr.at(zone),
+                Prayer.ASR to asr,
                 Prayer.MAGHRIB to maghrib,
                 Prayer.ISHA to times.isha.at(zone),
             ),
