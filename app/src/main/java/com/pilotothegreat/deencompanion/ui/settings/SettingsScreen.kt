@@ -93,6 +93,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
+import com.pilotothegreat.deencompanion.ui.components.glassBarColors
+import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -215,10 +221,19 @@ fun SettingsScreen(
         onPauseOrDispose { }
     }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // The same glass header as the four tabs: what scrolls under it is frosted and melts into the page, where
+    // this screen's bar had been a flat band with the rows cut off sharp beneath it.
+    val header = rememberHazeState()
+    var headerPx by remember { mutableIntStateOf(0) }
+    val barHeight = with(LocalDensity.current) { headerPx.toDp() }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
+          Box {
+            HeaderFrost(header, barHeight)
             LargeFlexibleTopAppBar(
+                colors = glassBarColors(),
+                modifier = Modifier.onSizeChanged { headerPx = it.height },
                 title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -227,15 +242,16 @@ fun SettingsScreen(
                 },
                 scrollBehavior = scrollBehavior,
             )
+          }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().hazeSource(header),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = padding.calculateTopPadding(),
+                top = barHeight.coerceAtLeast(padding.calculateTopPadding()),
                 bottom = padding.calculateBottomPadding() + 32.dp,
             ),
         ) {

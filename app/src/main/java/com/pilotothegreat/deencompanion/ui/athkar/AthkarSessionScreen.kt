@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -321,8 +322,11 @@ private fun DhikrPage(
                     }
                 }
             }
-            // A long dhikr ran into the card's edge with nothing to say it went on; the fade does.
-            if (scroll.canScrollForward) {
+            // A long dhikr ran into the card's edge with nothing to say it went on; the fade does. A dhikr that
+            // overflows by a line or two gets none: the fade lay over its "Virtue and source" button and made it
+            // look disabled, and a short scroll needs no warning.
+            val moreBelow = with(LocalDensity.current) { (scroll.maxValue - scroll.value) > 72.dp.toPx() }
+            if (moreBelow) {
                 Box(
                     Modifier
                         .align(Alignment.BottomCenter)

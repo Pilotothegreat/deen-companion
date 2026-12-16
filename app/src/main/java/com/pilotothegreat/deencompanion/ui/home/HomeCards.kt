@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -140,12 +141,16 @@ fun NextPrayerHero(countdown: Countdown, locale: Locale, modifier: Modifier = Mo
     Box(
         modifier
             .fillMaxWidth()
-            .height(232.dp)
             .clip(RoundedCornerShape(32.dp))
             .semantics(mergeDescendants = true) {},
     ) {
         SkyCanvas(sky, Modifier.matchParentSize())
-        Column(Modifier.padding(Spacing.xxlarge), verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
+        // A minimum height and not a fixed one, so a larger text size grows the card instead of cutting the
+        // countdown; and the text sits in the middle of it, with the same room above and below.
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = 232.dp).padding(Spacing.xxlarge),
+            verticalArrangement = Arrangement.spacedBy(Spacing.hair, Alignment.CenterVertically),
+        ) {
             Text(stringResource(R.string.next_prayer_label), style = MaterialTheme.typography.labelLarge.merge(onSky).copy(color = Color.White.copy(alpha = 0.86f)))
             Text(name, style = MaterialTheme.typography.headlineMediumEmphasized.merge(onSky))
             Odometer(

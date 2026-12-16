@@ -104,7 +104,7 @@
     <string name="tasbih_dhikr_lailahaillallah">La ilaha illa Allah</string>
 
     <!-- Quran -->
-    <string name="search_quran_hint">Ayat al-Kursi, 2:255, juz 30, patience…</string>
+    <string name="search_quran_hint">Ayat al-Kursi, 2:255, patience…</string>
     <string name="surahs">Surahs</string>
     <string name="ayahs">Ayahs</string>
     <string name="bookmarks">Bookmarks</string>
