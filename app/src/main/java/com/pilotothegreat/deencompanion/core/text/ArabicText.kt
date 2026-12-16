@@ -13,87 +13,126 @@ object ArabicText {
     }
 
     /**
-     * A search-only skeleton of [text], on both sides of a search so the Uthmani mushaf and the way people
-     * type meet. Never shown, never stored in place of the text.
+     * What a verse is searched by: two search-only keys, and a hit on either is a hit. Never shown, never
+     * stored in place of the text.
      *
-     * Beyond [normalize] it drops the letters the two spellings disagree about: every alef and hamza (the
-     * Uthmani text writes a dagger alef where the ordinary spelling has an alef, and ء where it has آ),
-     * the waw that seats the long a of الصلاة, الزكاة and الحياة, the alef maqsura that does the same in
-     * التوراة and أدراك, and it reads the small high yeh as the ي it stands for (إبراهيم, النبيين).
+     * The Uthmani text spells some words differently from the way people type them, and no single key
+     * serves both. The first key reads the text as it is written, as [normalize] does. The second reads
+     * it as it is said: a dagger alef is an alef, the small high yeh is a ي, and the waw or alef maqsura
+     * that only seats a dagger alef (صلوٰة, توريٰة) is not there, so الصلاة, الحياة and التوراة are found.
+     *
+     * Both keys leave every ordinary alef and hamza in, because dropping them made آمن the same search as
+     * من. They only settle what the two spellings disagree about: ئ and ؤ are ء, a ء that only seats a
+     * following alef inside a word (ءامن, القرءان) is not there, and the mushaf's call "يا" is joined to the
+     * word it calls, as it is written.
      */
-    fun searchKey(text: String): String = skeleton(text).first
+    fun indexKeys(text: String): Pair<String, String> =
+        skeleton(text, Reading.AS_READ).first to skeleton(text, Reading.AS_WRITTEN).first
+
+    /** What a query is looked for by: the letters typed, in the same folding, with no marks to read. */
+    fun searchKey(text: String): String = skeleton(text, Reading.QUERY).first
 
     /**
-     * Range of [text] matching [query] once both are reduced to their [searchKey], or null. The range
-     * covers the original characters, including diacritics that trail the last matched letter.
+     * Range of [text] matching [query], by either of its [indexKeys], or null. The range covers the
+     * original characters, including diacritics that trail the last matched letter.
      */
     fun findMatch(text: String, query: String): IntRange? {
         val key = searchKey(query)
         if (key.isEmpty()) return null
-        val (folded, sourceIndex) = skeleton(text)
-        val idx = folded.indexOf(key)
-        if (idx < 0) return null
-        var start = sourceIndex[idx]
-        // The silent alef that opens ٱلۡعَٰلَمِينَ is part of the word the reader sees highlighted.
-        while (start > 0 && isDroppedLetter(text[start - 1])) start--
-        var end = sourceIndex[idx + key.length - 1] + 1
-        // A final alef is not in the key but is part of the word: ٱلدُّنۡيَا is highlighted to its last letter.
-        while (end < text.length && (isMark(text[end]) || isDroppedLetter(text[end]))) end++
-        return start until end
+        for (reading in listOf(Reading.AS_READ, Reading.AS_WRITTEN)) {
+            val (folded, sourceIndex) = skeleton(text, reading)
+            val idx = folded.indexOf(key)
+            if (idx < 0) continue
+            var start = sourceIndex[idx]
+            // A hamza that only seated the alef after it is part of the word the reader sees highlighted.
+            var before = start - 1
+            while (before >= 0 && isMark(text[before])) before--
+            if (before >= 0 && text[before] == 'ء' && folded.getOrNull(idx - 1) != 'ء') start = before
+            var end = sourceIndex[idx + key.length - 1] + 1
+            while (end < text.length && isMark(text[end])) end++
+            return start until end
+        }
+        return null
     }
 
     /**
-     * [text] with the spellings that only its marks reveal put into the ordinary letters: the small high
-     * yeh becomes ي and the waw or alef maqsura standing for an alef goes. The skeleton does the same
-     * as it reads the mushaf, and a query copied from the mushaf has to meet it first, because the
-     * marks that decide these are gone once [normalize] has run.
+     * [text] with the spellings that only its marks reveal read into letters, for a query copied from the
+     * mushaf: a ء that only seats an alef goes, and a hamza written on a tatweel becomes the letter it
+     * stands for. It has to run before [normalize], because the marks that decide these are gone after.
      */
     fun ordinarySpelling(text: String): String = buildString(text.length) {
         text.forEachIndexed { i, c ->
             when {
-                c == SMALL_HIGH_YEH -> append('ي')
-                (c == 'و' || c == 'ى') && isLongAReplacement(text, i) -> Unit
+                c == HAMZA_ABOVE || c == HAMZA_BELOW -> when (hamzaOnTatweel(text, i)) {
+                    Seat.NONE -> append(c)
+                    Seat.MADDA -> Unit
+                    Seat.SEAT, Seat.HAMZA -> if (!seatsAlef(text, i)) append('ء')
+                }
+                c == 'ء' && seatsAlef(text, i) -> Unit
                 else -> append(c)
             }
         }
     }
 
-    /** The skeleton of [text] with, for each of its characters, where it came from in [text]. */
-    private fun skeleton(text: String): Pair<String, IntArray> {
-        val out = StringBuilder(text.length)
-        val source = IntArray(text.length)
+    private enum class Reading { AS_READ, AS_WRITTEN, QUERY }
+
+    /** The key of [text] under [reading] with, for each of its characters, where it came from in [text]. */
+    private fun skeleton(text: String, reading: Reading): Pair<String, IntArray> {
+        val out = StringBuilder(text.length + 8)
+        val source = IntArray(text.length + 8)
         var wordStart = 0
+        val asRead = reading == Reading.AS_READ
+
+        fun put(c: Char, at: Int) {
+            source[out.length] = at
+            out.append(c)
+        }
+
         text.forEachIndexed { i, c ->
-            val kept: Char = when {
-                c == SMALL_HIGH_YEH -> 'ي'
-                isMark(c) || isDroppedLetter(c) -> return@forEachIndexed
+            when {
+                c == HAMZA_ABOVE || c == HAMZA_BELOW ->
+                    if (reading != Reading.QUERY) when (hamzaOnTatweel(text, i)) {
+                        Seat.NONE, Seat.MADDA -> Unit
+                        Seat.SEAT -> if (asRead) put('ا', i) else if (!seatsAlef(text, i)) put('ء', i)
+                        Seat.HAMZA -> if (!seatsAlef(text, i)) put('ء', i)
+                    }
+                c == SMALL_HIGH_YEH -> if (asRead) put('ي', i)
+                c == DAGGER_ALEF -> if (asRead) put('ا', i)
+                isMark(c) -> Unit
+                asRead && (c == 'و' || c == 'ى') && seatsDaggerAlef(text, i) -> Unit
+                c == 'ئ' || c == 'ؤ' -> put('ء', i)
+                c == 'ء' -> if (reading == Reading.QUERY || !seatsAlef(text, i)) put('ء', i)
                 c.isWhitespace() || c == NBSP -> {
                     // One space between words, none at either end. The mushaf writes the call "يا" joined to
-                    // the word after it (يَٰٓأَيُّهَا), so a lone ي is not set apart from what follows.
-                    val loneYa = out.length - wordStart == 1 && out.last() == 'ي'
-                    if (out.isNotEmpty() && out.last() != ' ' && !loneYa) {
-                        source[out.length] = i
-                        out.append(' ')
+                    // the word after it (يَٰٓأَيُّهَا), so a word that is only that is not set apart.
+                    val lone = out.length - wordStart == 2 && out[wordStart] == 'ي' && out[wordStart + 1] == 'ا'
+                    if (out.isNotEmpty() && out.last() != ' ' && !lone) {
+                        put(' ', i)
                         wordStart = out.length
-                    }
-                    return@forEachIndexed
+                    } else if (lone) wordStart = out.length - 2
                 }
-                (c == 'و' || c == 'ى') && isLongAReplacement(text, i) -> return@forEachIndexed
-                else -> fold(c)
+                else -> put(fold(c), i)
             }
-            source[out.length] = i
-            out.append(kept)
         }
         while (out.isNotEmpty() && out.last() == ' ') out.setLength(out.length - 1)
         return out.toString() to source
     }
 
+    /** True for a ء inside a word that only seats the alef after it: ءامن, القرءان. A final alef keeps it (شيءا). */
+    private fun seatsAlef(text: String, at: Int): Boolean {
+        var j = at + 1
+        while (j < text.length && isMark(text[j])) j++
+        if (text.getOrNull(j) != 'ا') return false
+        var k = j + 1
+        while (k < text.length && isMark(text[k])) k++
+        return text.getOrNull(k)?.isLetter() == true
+    }
+
     /**
-     * True for the waw or alef maqsura the Uthmani text writes in place of an alef: a waw before the
-     * ta marbuta (صلوة) or before a dagger alef and a closing alef (ربوا), and an alef maqsura with a
-     * dagger alef over it in the middle of a word (توريٰة for التوراة).
+     * True for the waw or alef maqsura the Uthmani text writes only to seat a dagger alef, in place of an
+     * alef: the waw of صلوٰة and ربوٰا, the ى of توريٰة. Without the dagger it is an ordinary letter.
      */
-    private fun isLongAReplacement(text: String, at: Int): Boolean {
+    private fun seatsDaggerAlef(text: String, at: Int): Boolean {
         var j = at + 1
         var dagger = false
         while (j < text.length && isMark(text[j])) {
@@ -101,10 +140,25 @@ object ArabicText {
             j++
         }
         val next = text.getOrNull(j) ?: return false
-        return when (text[at]) {
-            'و' -> next == 'ة' || (dagger && next in ALEFS)
-            else -> dagger && next.isLetter()
+        if (!dagger) return false
+        return if (text[at] == 'و') next in ALEFS || next == 'ة' else next.isLetter()
+    }
+
+    private enum class Seat { NONE, MADDA, SEAT, HAMZA }
+
+    /**
+     * What a hamza mark standing on a tatweel is. After a fatha it is the madda of بآيات (before an alef),
+     * or the seat of يسأل (otherwise); anywhere else on a tatweel it is a hamza (شيئا). Off a tatweel it is
+     * an ordinary mark.
+     */
+    private fun hamzaOnTatweel(text: String, at: Int): Seat {
+        var j = at - 1
+        while (j >= 0 && text[j] in 'ً'..'ٓ') j--
+        if (j < 0 || text[j] != 'ـ') return Seat.NONE
+        if (text[at] == HAMZA_ABOVE && j == at - 1 && text.getOrNull(at + 1) == 'َ') {
+            return if (text.getOrNull(at + 2) == 'ا') Seat.MADDA else Seat.SEAT
         }
+        return Seat.HAMZA
     }
 
     fun containsArabic(text: String): Boolean = text.any { it in '؀'..'ۿ' }
@@ -113,10 +167,9 @@ object ArabicText {
         c in 'ؐ'..'ؚ' || c in 'ً'..'ٟ' || c == DAGGER_ALEF ||
             c in 'ۖ'..'ۭ' || c == 'ـ'
 
-    /** Alefs and hamzas, which the skeleton leaves out. */
-    private fun isDroppedLetter(c: Char): Boolean = c in ALEFS || c == 'ء' || c == 'ئ' || c == 'ؤ'
-
     private val ALEFS = "اأإآٱ"
+    private const val HAMZA_ABOVE = 'ٔ'
+    private const val HAMZA_BELOW = 'ٕ'
     private const val DAGGER_ALEF = 'ٰ'
     private const val SMALL_HIGH_YEH = 'ۧ'
     private const val NBSP = '\u00A0'

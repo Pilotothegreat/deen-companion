@@ -116,6 +116,14 @@ class QuranRepositoryTest {
         assertEquals(2, (repository.search("al-baqarah").destinations.first().destination as QuranDestination.SurahStart).surah)
     }
 
+    @Test fun searchFindsAyahsForTwoLetterWords() = runTest {
+        listOf("لا", "ما", "إن").forEach { word ->
+            assertTrue("$word should search the ayahs", repository.search(word).verses.isNotEmpty())
+        }
+        // One typed letter still only looks through the surah names.
+        assertTrue(repository.search("ا").verses.isEmpty())
+    }
+
     @Test fun bookmarksRoundTrip() = runTest {
         val verse = repository.quran().verse(2, 255)!!
         repository.setBookmark(verse, true)

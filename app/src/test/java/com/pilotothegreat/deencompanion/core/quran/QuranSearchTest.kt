@@ -8,6 +8,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -27,17 +28,19 @@ class QuranSearchTest {
     private val surahs = Json.parseToJsonElement(File("src/main/assets/quran-ar.json").readText())
         .jsonObject.getValue("surahs").jsonArray
 
-    /** Every ayah with its address, in mushaf order, and its search key. */
-    private val index: List<Pair<String, String>> = surahs.flatMapIndexed { s, surah ->
+    /** Every ayah with its address, in mushaf order, and its two search keys. */
+    private val index: List<Pair<String, Pair<String, String>>> = surahs.flatMapIndexed { s, surah ->
         surah.jsonObject.getValue("verses").jsonArray.mapIndexed { a, verse ->
-            "${s + 1}:${a + 1}" to ArabicText.searchKey(verse.jsonPrimitive.content)
+            "${s + 1}:${a + 1}" to ArabicText.indexKeys(verse.jsonPrimitive.content)
         }
     }
+
+    private fun matches(keys: Pair<String, String>, key: String) = key.isNotEmpty() && (keys.first.contains(key) || keys.second.contains(key))
 
     /** The ayahs a typed query finds, as the search field would read it. */
     private fun find(query: String): List<String> {
         val key = ArabicText.searchKey(QuranQuery.parse(query, { 300 }, { null }).text)
-        return index.filter { it.second.contains(key) }.map { it.first }
+        return index.filter { matches(it.second, key) }.map { it.first }
     }
 
     @Test fun theRealTextIsFullyIndexed() {
@@ -73,6 +76,48 @@ class QuranSearchTest {
         assertEquals(listOf("2:201"), find("ربنا آتنا في الدنيا حسنة"))
     }
 
+    /** A word and the shorter word it contains must be different searches: the first finds fewer ayahs. */
+    @Test fun aLongerWordIsNotTheSameSearchAsTheShorterOne() {
+        val pairs = listOf(
+            "آمن" to "من", "كتاب" to "كتب", "أول" to "ول", "أخذ" to "خذ",
+            "إله" to "له", "سأل" to "سل", "يئس" to "يس", "قوة" to "قه", "ابن" to "بن",
+        )
+        // قال and قل are two words, not one inside the other: neither is the other's set.
+        assertTrue(find("قال").toSet() != find("قل").toSet())
+        pairs.forEach { (specific, general) ->
+            val few = find(specific).toSet()
+            val many = find(general).toSet()
+            assertTrue("$specific ${few.size} should find fewer than $general ${many.size}", few.size < many.size)
+            assertTrue("$specific should not be the same set as $general", few != many)
+        }
+        assertTrue("آمن ${find("آمن").size}", find("آمن").size < 600)
+        assertTrue("أول ${find("أول").size}", find("أول").size < 600)
+    }
+
+    @Test fun aWordIsNotFoundInsideOtherWordsThatSharedItsConsonants() {
+        // These ayahs have من in the words مِن and الرحمن and مِنهَا, and no آمن.
+        val iman = find("آمن")
+        listOf("1:1", "1:3", "2:2").forEach { assertFalse("$it has no آمن", it in iman) }
+        assertTrue("2:285" in iman)
+        assertTrue("اللَّه ${find("الله").size}", find("الله").size < 1800)
+        assertTrue("إله ${find("إله").size}", find("إله").size < 400)
+        assertTrue("قوة ${find("قوة").size}", find("قوة").size < 100)
+    }
+
+    @Test fun shortCommonWordsAreWordsToo() {
+        listOf("لا", "ما", "إن", "أن", "إذا", "جاء").forEach { word ->
+            assertTrue("$word should find ayahs", find(word).isNotEmpty())
+        }
+    }
+
+    @Test fun aHamzaThatOnlySeatsAnAlefIsReadThroughButAFinalOneIsKept() {
+        // ءامن / آمن, القرءان / القرآن, and شيئا (final alef after the hamza: the hamza stays).
+        assertEquals(find("آمن"), find("ءامن"))
+        assertTrue("2:185" in find("القرءان"))
+        assertTrue("2:185" in find("القرآن"))
+        assertTrue("شيئا ${find("شيئا").size}", find("شيئا").size > 50)
+    }
+
     @Test fun theSkeletonDoesNotMakeEverythingMatch() {
         // A word that is in few ayahs stays in few: the skeleton widens a match, it does not dissolve it.
         assertTrue(find("إبراهيم").size < 100)
@@ -92,7 +137,7 @@ class QuranSearchTest {
             surah.jsonObject.getValue("verses").jsonArray.forEachIndexed { a, verse ->
                 val text = verse.jsonPrimitive.content
                 val key = ArabicText.searchKey(QuranQuery.parse(text, { 300 }, { null }).text)
-                if (!ArabicText.searchKey(text).contains(key)) lost += "${s + 1}:${a + 1}"
+                if (!matches(ArabicText.indexKeys(text), key)) lost += "${s + 1}:${a + 1}"
             }
         }
         assertTrue("${lost.size} ayahs lose themselves, first: ${lost.take(5)}", lost.isEmpty())

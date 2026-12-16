@@ -119,7 +119,7 @@ class QuranRepository(private val context: Context, private val bookmarkDao: Boo
 
     private val lock = Mutex()
     @Volatile private var cached: Quran? = null
-    @Volatile private var searchIndex: List<String>? = null
+    @Volatile private var searchIndex: List<Pair<String, String>>? = null
 
     /**
      * The mushaf with [translationId] alongside it. The Arabic is parsed once; switching translation
@@ -164,25 +164,28 @@ class QuranRepository(private val context: Context, private val bookmarkDao: Boo
         val destinations = parsed.destinations.mapNotNull { resolve(quran, it) }
 
         val normalized = ArabicText.searchKey(parsed.text)
+        // The length that counts is what was typed. Two letters (لا, ما, إن) are a word; only one is not.
+        val typedLength = ArabicText.normalize(parsed.text).trim().length
         if (normalized.isEmpty()) return@withContext QuranSearchResults(destinations, emptyList(), emptyList())
 
         val named = destinations.mapNotNull { (it.destination as? QuranDestination.SurahStart)?.surah }.toSet()
         val surahs = quran.surahs.filter {
             it.number !in named &&
-                (it.nameEnglish.contains(normalized, ignoreCase = true) || ArabicText.searchKey(it.nameArabic).contains(normalized))
+                (it.nameEnglish.contains(normalized, ignoreCase = true) || ArabicText.indexKeys(it.nameArabic).let { (read, written) -> read.contains(normalized) || written.contains(normalized) })
         }
         // One letter is a reasonable way to look for a surah and a hopeless way to look through six
         // thousand ayahs, which would match nearly all of them and take a moment doing it.
-        if (normalized.length < MIN_VERSE_QUERY) return@withContext QuranSearchResults(destinations, surahs, emptyList())
+        if (typedLength < MIN_VERSE_QUERY) return@withContext QuranSearchResults(destinations, surahs, emptyList())
 
-        val index = searchIndex ?: quran.surahs.flatMap { s -> s.verses.map { ArabicText.searchKey(it.text) } }
+        val index = searchIndex ?: quran.surahs.flatMap { s -> s.verses.map { ArabicText.indexKeys(it.text) } }
             .also { searchIndex = it }
         val arabic = ArrayList<VerseMatch>()
         val translated = ArrayList<VerseMatch>()
         var i = 0
         for (surah in quran.surahs) {
             for (verse in surah.verses) {
-                val arabicHit = index[i++].contains(normalized)
+                val (read, written) = index[i++]
+                val arabicHit = read.contains(normalized) || written.contains(normalized)
                 val translationHit = !arabicHit && verse.translation.contains(normalized, ignoreCase = true)
                 if (arabicHit) {
                     arabic += VerseMatch(verse, ArabicText.findMatch(verse.text, parsed.text), null)

@@ -177,7 +177,7 @@ object QuranQuery {
         surahNamed: (String) -> Int?,
     ): ParsedQuery {
         val folded = fold(raw)
-        if (folded.isEmpty()) return ParsedQuery(emptyList(), raw.trim())
+        if (folded.isEmpty()) return ParsedQuery(emptyList(), ArabicText.ordinarySpelling(raw.trim()))
         val destinations = LinkedHashSet<QuranDestination>()
 
         namedPassages(folded).forEach { destinations += QuranDestination.Ayah(it.surah, it.ayah, it) }
@@ -280,7 +280,7 @@ object QuranQuery {
         val words = folded.split(' ').filter { it.isNotBlank() }
         val kept = words.dropWhile { it in FILLER }.dropLastWhile { it in FILLER }
         val text = kept.joinToString(" ")
-        return if (text.length >= MIN_TEXT) text else raw.trim()
+        return if (text.length >= MIN_TEXT) text else ArabicText.ordinarySpelling(raw.trim())
     }
 
     /** Below this many characters a query is too short to be treated as the start of a passage's name. */
