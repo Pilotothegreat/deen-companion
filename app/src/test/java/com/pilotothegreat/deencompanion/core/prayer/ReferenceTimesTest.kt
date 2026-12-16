@@ -35,13 +35,14 @@ class ReferenceTimesTest {
      * Differences that are understood, each with the reason, so that nothing else can hide behind them.
      * The limit is not raised for them.
      */
-    private fun knownDifference(method: CalculationMethod, prayer: Prayer, latitude: Double): String? = when {
+    private fun knownDifference(method: CalculationMethod, prayer: Prayer, latitude: Double, diff: Int): String? = when {
         // adhan2's Dubai preset carries -3 min on sunrise and +3 on Asr (and Dhuhr, Maghrib); Aladhan's
         // Dubai method does not. Which matches Dubai's own timetable is unchecked; see the audit doc.
-        method == CalculationMethod.DUBAI && (prayer == Prayer.SUNRISE || prayer == Prayer.ASR) -> "Dubai preset tuning differs"
-        // Aladhan's own Asr is 2 to 3 minutes early above ~45 degrees: against NASA/JPL Horizons
-        // (HorizonsAsrTest) the engine is within 0.6 min there and Aladhan is not.
-        prayer == Prayer.ASR && abs(latitude) > 45 -> "reference Asr is early in the north (JPL says engine is right)"
+        method == CalculationMethod.DUBAI && (prayer == Prayer.SUNRISE || prayer == Prayer.ASR) && abs(diff) <= 4 ->
+            "Dubai preset tuning differs"
+        // Above ~45 degrees the reference's Asr is 3 minutes either side of the sun, the sign turning with
+        // the season, like the library's own. NASA/JPL Horizons (HorizonsAsrTest) sides with the engine.
+        prayer == Prayer.ASR && abs(latitude) > 45 && abs(diff) <= 4 -> "reference Asr reads the sun at the start of the day (JPL sides with the engine)"
         else -> null
     }
 
@@ -69,7 +70,7 @@ class ReferenceTimesTest {
                 if (abs(diff) > 600) diff = (diff + if (diff > 0) -1440 else 1440)
                 report.append("$place | $date | $method | $prayer | ${mine.toLocalTime()} | $text | $diff\n")
                 if (abs(diff) > worst) worst = abs(diff)
-                val known = knownDifference(method, prayer, lat.toDouble())
+                val known = knownDifference(method, prayer, lat.toDouble(), diff)
                 if (known != null && abs(diff) > LIMIT) { known_.add("$place $date $prayer ${"%+d".format(diff)} min: $known"); continue }
                 if (abs(diff) > LIMIT) bad += "$place $date $method $prayer: engine ${mine.toLocalTime()} vs $text ($diff min)"
             }

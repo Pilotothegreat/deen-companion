@@ -18,7 +18,7 @@ import kotlin.math.abs
 import kotlin.time.ExperimentalTime
 
 /**
- * Asr against the sun itself. The minutes below are when the Sun's centre (geometric, no
+ * Asr against the sun itself (standard and Hanafi, to 2099, both hemispheres). The minutes below are when the Sun's centre (geometric, no
  * refraction) reaches the Asr altitude, taken from NASA/JPL Horizons (DE441 ephemeris, topocentric,
  * 1-minute altitude series, the noon shadow read from the day's own highest altitude), as minutes
  * after 00:00 UT of the date. Asr is the moment the shadow equals the object plus its noon shadow.
@@ -30,7 +30,7 @@ import kotlin.time.ExperimentalTime
 @OptIn(ExperimentalTime::class)
 class HorizonsAsrTest {
 
-    private data class Case(val place: String, val lat: Double, val lon: Double, val date: String, val utMinutes: Double)
+    private data class Case(val place: String, val lat: Double, val lon: Double, val date: String, val utMinutes: Double, val shadows: Int = 1)
 
     private val cases = listOf(
         Case("Oslo", 59.9139, 10.7522, "2026-03-20", 871.04),
@@ -44,6 +44,13 @@ class HorizonsAsrTest {
         Case("Muscat", 23.5880, 58.3829, "2026-12-21", 664.88),
         Case("Dubai", 25.2048, 55.2708, "2026-03-20", 712.73),
         Case("Nairobi", -1.2921, 36.8219, "2026-06-21", 779.61),
+        // Hanafi (shadow twice the object), the far future and the far south.
+        Case("Reykjavik", 64.1466, -21.9426, "2026-01-15", 873.15, shadows = 2),
+        Case("Oslo", 59.9139, 10.7522, "2099-03-20", 871.49),
+        Case("Oslo", 59.9139, 10.7522, "2099-12-21", 727.45),
+        Case("Ushuaia", -54.8019, -68.3029, "2026-06-21", 1077.71),
+        Case("Ushuaia", -54.8019, -68.3029, "2026-12-21", 1337.25, shadows = 2),
+        Case("Wellington", -41.2866, 174.7762, "2060-06-21", 161.06),
     )
 
     @Test fun asrIsWithinAMinuteOfTheSunEverywhere() {
@@ -54,11 +61,11 @@ class HorizonsAsrTest {
             val truth = date.atStartOfDay(ZoneOffset.UTC).plusSeconds((c.utMinutes * 60).toLong())
             val engine = PrayerEngine.calculate(
                 date, c.lat, c.lon, ZoneId.of("UTC"), CalculationMethod.MWL,
-                AsrSchool.STANDARD, HighLatitudeMode.MIDDLE_OF_NIGHT, hijriMonth = 0,
+                if (c.shadows == 2) AsrSchool.HANAFI else AsrSchool.STANDARD, HighLatitudeMode.MIDDLE_OF_NIGHT, hijriMonth = 0,
             ).adhan.getValue(Prayer.ASR)
             val old = PrayerTimes(
                 Coordinates(c.lat, c.lon), DateComponents(date.year, date.monthValue, date.dayOfMonth),
-                AdhanMethod.MUSLIM_WORLD_LEAGUE.parameters.copy(madhab = Madhab.SHAFI),
+                AdhanMethod.MUSLIM_WORLD_LEAGUE.parameters.copy(madhab = if (c.shadows == 2) Madhab.HANAFI else Madhab.SHAFI),
             ).asr.let { java.time.Instant.ofEpochMilli(it.toEpochMilliseconds()).atZone(ZoneOffset.UTC) }
             val engineError = Duration.between(truth, engine).toSeconds() / 60.0
             val oldError = Duration.between(truth, old).toSeconds() / 60.0
