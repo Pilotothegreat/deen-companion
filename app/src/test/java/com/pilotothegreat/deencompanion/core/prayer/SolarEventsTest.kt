@@ -38,6 +38,7 @@ class SolarEventsTest {
         class Stat { var worst = 0.0; var where = "" ; var sum = 0.0; var n = 0 }
         val stats = linkedMapOf<String, Stat>()
         val worstByPlace = linkedMapOf<String, Double>()
+        val byYear = sortedMapOf<String, MutableList<Double>>()
         for (p in places()) for (d in dates()) {
             val zone = ZoneId.of(p.zone)
             for (school in AsrSchool.entries) {
@@ -59,6 +60,7 @@ class SolarEventsTest {
                     stat.n++; stat.sum += diff
                     if (abs(diff) > abs(stat.worst)) { stat.worst = diff; stat.where = "${p.name} $d" }
                     worstByPlace.merge("${p.name}/$name", abs(diff), ::maxOf)
+                    byYear.getOrPut("$name ${d.year}") { mutableListOf() }.add(diff)
                 }
             }
         }
@@ -86,6 +88,10 @@ class SolarEventsTest {
         stats.forEach { (k, v) -> out.append("$k | ${v.n} | ${"%.2f".format(v.sum / v.n)} | ${"%.2f".format(v.worst)} | ${v.where}\n") }
         out.append("\nworst per place and event:\n")
         worstByPlace.entries.sortedByDescending { it.value }.take(25).forEach { out.append("${it.key}: ${"%.2f".format(it.value)}\n") }
+        out.append("\nper year (signed mean / worst |diff|, minutes): a trend with the year would be drift\n")
+        byYear.filterKeys { it.startsWith("sunrise") || it.startsWith("sunset") || it.startsWith("noon") }.forEach { (k, v) ->
+            out.append("  $k  ${"%+.2f".format(v.average())} / ${"%.2f".format(v.maxOf { abs(it) })}\n")
+        }
         out.append(shape)
         out.append("\nMWL method adjustments: ${CalculationMethod.MWL.parameters().methodAdjustments}\n")
         out.append("DUBAI method adjustments: ${CalculationMethod.DUBAI.parameters().methodAdjustments}\n")
