@@ -143,4 +143,24 @@ class BackupRepositoryTest {
         assertTrue(store.data.first().asMap().isEmpty())
         assertNull(db.readingPlanDao().observe().first())
     }
+
+    @Test fun aResetClearsBookmarksToo() = runTest {
+        // The confirmation promises "every setting, bookmark and plan", so all three must go.
+        db.bookmarkDao().upsert(BookmarkEntity(BookmarkEntity.idFor(2, 255), 2, 255, "Al-Baqarah", 42L))
+        BackupRepository(store("reset-marks"), db.bookmarkDao(), db.readingPlanDao()).reset()
+        assertTrue(db.bookmarkDao().observeAll().first().isEmpty())
+    }
+
+    @Test fun aMistypedSettingInARestoredFileCannotBreakTheApp() = runTest {
+        // Preference keys are matched by name only, so "calc_method" stored as an Int would pass the
+        // restore and then throw ClassCastException every time the settings are read.
+        val to = store("hostile")
+        val json = """{"format":"${BackupRepository.MAGIC}","version":${BackupRepository.VERSION},
+            "settings":{"i:calc_method":5,"i:theme_mode":9,"s:latitude":"north"}}"""
+        assertEquals("a file that cannot be read back is refused whole", RestoreError.UNREADABLE,
+            BackupRepository(to, db.bookmarkDao(), db.readingPlanDao()).restore(json))
+
+        val settings = com.pilotothegreat.deencompanion.data.settings.SettingsRepository(to).settings.first()
+        assertNotNull("the app still reads its settings", settings)
+    }
 }

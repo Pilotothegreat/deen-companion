@@ -16,6 +16,7 @@ import com.pilotothegreat.deencompanion.data.db.BookmarkDao
 import com.pilotothegreat.deencompanion.data.db.BookmarkEntity
 import com.pilotothegreat.deencompanion.data.db.ReadingPlanDao
 import com.pilotothegreat.deencompanion.data.db.ReadingPlanEntity
+import com.pilotothegreat.deencompanion.data.settings.toAppSettings
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
@@ -147,6 +148,10 @@ class BackupRepository(
                             "set" -> preferences[stringSetPreferencesKey(name)] = settings.getJSONArray(tagged).toStringSet()
                         }
                     }
+                    // Keys match by name alone, so a file can store "calc_method" as a number and every later
+                    // read of the settings would throw. Reading them back here, inside the same edit, makes
+                    // that file fail now, with nothing written, instead of on every start.
+                    preferences.toPreferences().toAppSettings()
                 }
             }
             if (applied.isFailure) return RestoreError.UNREADABLE
@@ -161,6 +166,7 @@ class BackupRepository(
     suspend fun reset() {
         dataStore.edit { it.clear() }
         readingPlan.clear()
+        bookmarks.clear()
     }
 
     /** DataStore is typed, so the type travels with the key rather than being guessed on the way back. */

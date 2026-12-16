@@ -91,6 +91,9 @@ interface BookmarkDao {
     @Upsert
     suspend fun upsert(bookmark: BookmarkEntity)
 
+    @Query("DELETE FROM BookmarkedVerse")
+    suspend fun clear()
+
     @Query("DELETE FROM BookmarkedVerse WHERE id = :id")
     suspend fun delete(id: String)
 }
