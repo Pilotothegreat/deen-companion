@@ -82,6 +82,31 @@ class PrayerEngineTest {
         toleranceMinutes = 3,
     )
 
+    /**
+     * On the one or two nights a year when the sun's lowest point only just reaches the twilight angle,
+     * the library returns an Isha or Fajr hours out, on the wrong side of the sun. Each of these came out
+     * of the all-towns sweep; the engine now falls back to the night-portion rule on such a day.
+     */
+    @Test fun aMarginalTwilightNightStillHasIshaAfterMaghribAndFajrBeforeSunrise() {
+        data class Case(val place: String, val date: String, val lat: Double, val lon: Double, val zone: String, val method: CalculationMethod)
+        val cases = listOf(
+            Case("Cannock", "2026-07-22", 52.69, -2.03, "Europe/London", CalculationMethod.MWL),
+            Case("Aberdeen", "2075-08-09", 57.14, -2.10, "Europe/London", CalculationMethod.MWL),
+            Case("Amersfoort", "2071-07-19", 52.16, 5.39, "Europe/Amsterdam", CalculationMethod.MWL),
+            Case("Uzlovaya", "2075-08-01", 53.98, 38.16, "Europe/Moscow", CalculationMethod.OMAN),
+            Case("Delta", "2073-07-03", 49.09, -123.05, "America/Vancouver", CalculationMethod.MWL),
+            Case("Cherkasy", "2037-06-05", 49.44, 32.06, "Europe/Kyiv", CalculationMethod.MWL),
+        )
+        for (c in cases) for (mode in HighLatitudeMode.entries) {
+            val t = calculate(c.date, c.lat, c.lon, c.zone, c.method, highLatitude = mode).adhan
+            val night = Duration.between(t.getValue(Prayer.MAGHRIB), calculate(c.date, c.lat, c.lon, c.zone, c.method, highLatitude = mode).adhan.getValue(Prayer.SUNRISE).plusDays(1))
+            val after = Duration.between(t.getValue(Prayer.MAGHRIB), t.getValue(Prayer.ISHA))
+            assertTrue("${c.place} ${c.date} $mode: Isha ${t.getValue(Prayer.ISHA)} against Maghrib ${t.getValue(Prayer.MAGHRIB)}", !after.isNegative && after <= night)
+            val before = Duration.between(t.getValue(Prayer.FAJR), t.getValue(Prayer.SUNRISE))
+            assertTrue("${c.place} ${c.date} $mode: Fajr ${t.getValue(Prayer.FAJR)} against sunrise ${t.getValue(Prayer.SUNRISE)}", !before.isNegative && before <= Duration.ofHours(12))
+        }
+    }
+
     @Test fun ishaAfterMidnightStaysAfterMaghrib() {
         val times = calculate("2026-06-21", 59.9139, 10.7522, "Europe/Oslo", CalculationMethod.MWL)
         val ordered = Prayer.entries.map { times.adhan.getValue(it) }

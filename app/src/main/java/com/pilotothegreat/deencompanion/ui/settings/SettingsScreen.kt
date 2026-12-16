@@ -122,6 +122,7 @@ import com.pilotothegreat.deencompanion.R
 import com.pilotothegreat.deencompanion.alarms.QuietDuringPrayer
 import com.pilotothegreat.deencompanion.alarms.Notifications
 import com.pilotothegreat.deencompanion.core.calendar.HijriCalendar
+import com.pilotothegreat.deencompanion.core.calendar.HijriClock
 import com.pilotothegreat.deencompanion.core.prayer.AsrSchool
 import com.pilotothegreat.deencompanion.core.prayer.CalculationMethod
 import com.pilotothegreat.deencompanion.core.prayer.HighLatitudeMode
@@ -788,7 +789,7 @@ private fun OpenIcon() = Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescr
 @Composable
 private fun HijriAdjustmentRow(shapes: ListItemShapes, settings: AppSettings, onChange: (Int) -> Unit) {
     val locale = currentLocale()
-    val preview = HijriCalendar.date(LocalDate.now(settings.zone), settings.hijriAdjustment)
+    val preview = HijriClock.dateNow(java.time.ZonedDateTime.now(settings.zone), settings.prayerConfig, settings.hijriAdjustment, settings.smart.hijriDayStartsAtMaghrib)
         ?.let { Numerals.localize(HijriCalendar.format(it, locale), locale) }
         .orEmpty()
     val value = settings.hijriAdjustment

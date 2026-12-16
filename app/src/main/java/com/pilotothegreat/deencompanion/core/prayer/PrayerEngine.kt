@@ -9,6 +9,8 @@ import com.batoulapps.adhan2.Madhab
 import com.batoulapps.adhan2.PrayerAdjustments
 import com.batoulapps.adhan2.SunnahTimes
 import com.batoulapps.adhan2.data.DateComponents
+import com.pilotothegreat.deencompanion.core.astro.SolarEvents
+import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -151,19 +153,64 @@ object PrayerEngine {
             ?.withZoneSameInstant(zone)
             ?: times.maghrib.at(zone)
 
+        // Asr from the sun at Asr itself. The library reads the declination at the start of the day,
+        // which puts Asr up to five minutes out in the north; the method's own and the reader's
+        // adjustments are added to the exact time exactly as the library adds them. Held to the Oman
+        // ministry's 2026 tables (48 days, Muscat and Salalah) it is as close as the library's Asr was:
+        // 14 minutes under over 48 days against 16, every day within two minutes.
+        val asr = SolarEvents.asr(date, latitude, longitude, if (asrSchool == AsrSchool.HANAFI) 2 else 1)
+            ?.let { minutes ->
+                val adjust = params.methodAdjustments.asr + params.prayerAdjustments.asr
+                date.atStartOfDay(ZoneOffset.UTC).plusSeconds((minutes * 60).roundToLong() + adjust * 60L + 30)
+                    .truncatedTo(ChronoUnit.MINUTES).withZoneSameInstant(zone)
+            } ?: times.asr.at(zone)
+
+        val sunrise = times.sunrise.at(zone)
+        var fajr = times.fajr.at(zone)
+        var isha = times.isha.at(zone)
+
+        // On the one or two nights a year when the sun's lowest point only just reaches the twilight
+        // angle, the library can return an Isha or a Fajr hours out and on the wrong side of the sun.
+        // Such a time is replaced by the night-portion rule the reader already has.
+        val suspectIsha = Duration.between(maghrib, isha).let { it.isNegative || it.isZero || it > PLAUSIBLE_TWILIGHT }
+        val suspectFajr = Duration.between(fajr, sunrise).let { it.isNegative || it.isZero || it > PLAUSIBLE_TWILIGHT }
+        if (suspectIsha || suspectFajr) {
+            val rule = params.highLatitudeRule ?: HighLatitudeRule.MIDDLE_OF_THE_NIGHT
+            fun portion(angle: Double) = when (rule) {
+                HighLatitudeRule.SEVENTH_OF_THE_NIGHT -> 1.0 / 7.0
+                HighLatitudeRule.TWILIGHT_ANGLE -> angle / 60.0
+                else -> 0.5
+            }
+            if (suspectIsha) {
+                val nextSunrise = AdhanTimes(Coordinates(latitude, longitude), date.plusDays(1).let { DateComponents(it.year, it.monthValue, it.dayOfMonth) }, params).sunrise.at(zone)
+                val night = Duration.between(maghrib, nextSunrise)
+                val extra = params.methodAdjustments.isha + params.prayerAdjustments.isha
+                isha = maghrib.plusSeconds((night.seconds * portion(params.ishaAngle)).toLong()).plusMinutes(extra.toLong()).truncatedTo(ChronoUnit.MINUTES)
+            }
+            if (suspectFajr) {
+                val previousSunset = AdhanTimes(Coordinates(latitude, longitude), date.minusDays(1).let { DateComponents(it.year, it.monthValue, it.dayOfMonth) }, params).maghrib.at(zone)
+                val night = Duration.between(previousSunset, sunrise)
+                val extra = params.methodAdjustments.fajr + params.prayerAdjustments.fajr
+                fajr = sunrise.minusSeconds((night.seconds * portion(params.fajrAngle)).toLong()).plusMinutes(extra.toLong()).truncatedTo(ChronoUnit.MINUTES)
+            }
+        }
+
         return DayTimes(
             adhan = mapOf(
-                Prayer.FAJR to times.fajr.at(zone),
-                Prayer.SUNRISE to times.sunrise.at(zone),
+                Prayer.FAJR to fajr,
+                Prayer.SUNRISE to sunrise,
                 Prayer.DHUHR to times.dhuhr.at(zone),
-                Prayer.ASR to times.asr.at(zone),
+                Prayer.ASR to asr,
                 Prayer.MAGHRIB to maghrib,
-                Prayer.ISHA to times.isha.at(zone),
+                Prayer.ISHA to isha,
             ),
             middleOfNight = sunnah.middleOfTheNight.at(zone),
             lastThirdOfNight = sunnah.lastThirdOfTheNight.at(zone),
         )
     }
+
+    /** Longest real gap from Maghrib to Isha or from Fajr to sunrise; past it the library has lost the sun. */
+    private val PLAUSIBLE_TWILIGHT: Duration = Duration.ofHours(6)
 
     private fun highLatitudeRule(mode: HighLatitudeMode, latitude: Double): HighLatitudeRule = when (mode) {
         HighLatitudeMode.AUTO -> if (abs(latitude) > 48) HighLatitudeRule.SEVENTH_OF_THE_NIGHT else HighLatitudeRule.MIDDLE_OF_THE_NIGHT

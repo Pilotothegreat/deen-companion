@@ -36,6 +36,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import com.pilotothegreat.deencompanion.R
 import com.pilotothegreat.deencompanion.core.calendar.HijriCalendar
+import com.pilotothegreat.deencompanion.core.calendar.HijriClock
 import com.pilotothegreat.deencompanion.core.prayer.DaySchedule
 import com.pilotothegreat.deencompanion.core.prayer.Prayer
 import com.pilotothegreat.deencompanion.core.text.Numerals
@@ -52,11 +53,12 @@ internal data class PrayerTimesState(val dynamic: Boolean, val title: String, va
             val settings = WidgetDeps.settings.current()
             val res = AppLanguage.localizedContext(context, settings.appLanguage)
             val locale = AppLanguage.locale(settings.appLanguage)
-            val next = DaySchedule.next(ZonedDateTime.now(settings.zone), settings.prayerConfig)
+            val now = ZonedDateTime.now(settings.zone)
+            val next = DaySchedule.next(now, settings.prayerConfig)
             // After Isha this shows tomorrow, with Fajr highlighted.
             val date = next.adhan.toLocalDate()
             val schedule = DaySchedule.forDate(date, settings.prayerConfig)
-            val hijri = HijriCalendar.date(date, settings.hijriAdjustment)
+            val hijri = HijriClock.dateNow(now, settings.prayerConfig, settings.hijriAdjustment, settings.smart.hijriDayStartsAtMaghrib)
             return PrayerTimesState(
                 dynamic = settings.dynamicColor,
                 title = hijri?.let { res.getString(R.string.hijri_date, Numerals.localize(HijriCalendar.format(it, locale), locale)) }

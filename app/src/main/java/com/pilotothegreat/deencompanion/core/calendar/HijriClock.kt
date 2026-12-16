@@ -2,6 +2,9 @@
 // Copyright (c) Oman Creative Studio. Commercial use, ads, resale and republishing need written permission.
 package com.pilotothegreat.deencompanion.core.calendar
 
+import com.pilotothegreat.deencompanion.core.prayer.DaySchedule
+import com.pilotothegreat.deencompanion.core.prayer.Prayer
+import com.pilotothegreat.deencompanion.core.prayer.PrayerConfig
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.chrono.HijrahDate
@@ -27,6 +30,16 @@ object HijriClock {
             now.toLocalDate()
         }
         return HijriCalendar.date(civil, adjustmentDays)
+    }
+
+    /** The Hijri date in force now, for a screen that has only the settings: finds today's Maghrib itself. */
+    fun dateNow(now: ZonedDateTime, config: PrayerConfig, adjustmentDays: Int, flipAtMaghrib: Boolean): HijrahDate? {
+        // Far north in midsummer or midwinter the library can give no Maghrib at all. The date must not
+        // depend on it: fall back to the civil date rather than let a header or a widget throw.
+        val maghrib = if (flipAtMaghrib) {
+            runCatching { DaySchedule.forDate(now.toLocalDate(), config).adhan[Prayer.MAGHRIB] }.getOrNull()
+        } else null
+        return dateAt(now, maghrib, adjustmentDays, flipAtMaghrib)
     }
 
     /** True once the Islamic day has turned over, which is what makes a card say "tonight". */
