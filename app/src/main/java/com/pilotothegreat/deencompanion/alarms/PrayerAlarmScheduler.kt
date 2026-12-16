@@ -36,9 +36,9 @@ class PrayerAlarmScheduler(private val context: Context, private val settings: S
 
     suspend fun reschedule() = lock.withLock {
         val manager = alarmManager ?: return@withLock
-        cancelAll(manager)
         val current = settings.current()
         if (!current.notificationsEnabled && !current.athkarReminders) {
+            cancelAll(manager)
             // Nothing will be scheduled, the restore included, so a silence of ours ends now.
             QuietDuringPrayer.restore(context)
             return@withLock
@@ -49,9 +49,14 @@ class PrayerAlarmScheduler(private val context: Context, private val settings: S
         // Today, tomorrow, and (as slot 2) yesterday: far north in summer Isha falls after midnight on the
         // next civil date, so a reschedule at 00:05 still has yesterday's Isha ahead of it. Everything
         // already past is skipped below, so for most people the third pass sets nothing.
-        for (day in DAY_SLOTS) {
+        // All worked out before anything is cancelled: the calculation can throw (the sun never sets far
+        // enough north), and the alarms already set are better than none.
+        val schedules = DAY_SLOTS.associateWith { day ->
             val offset = if (day == YESTERDAY_SLOT) -1L else day.toLong()
-            val schedule = DaySchedule.forDate(now.toLocalDate().plusDays(offset), current.prayerConfig)
+            DaySchedule.forDate(now.toLocalDate().plusDays(offset), current.prayerConfig)
+        }
+        cancelAll(manager)
+        for ((day, schedule) in schedules) {
             if (current.notificationsEnabled) {
                 val sounds = current.sounds
                 for (prayer in Prayer.obligatory) {

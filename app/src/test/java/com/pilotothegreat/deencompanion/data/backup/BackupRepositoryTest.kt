@@ -140,7 +140,10 @@ class BackupRepositoryTest {
 
         BackupRepository(store, db.bookmarkDao(), db.readingPlanDao()).reset()
 
-        assertTrue(store.data.first().asMap().isEmpty())
+        assertEquals(
+            "only the migration's own flag is left, so it cannot run again",
+            setOf("language_migrated"), store.data.first().asMap().keys.map { it.name }.toSet(),
+        )
         assertNull(db.readingPlanDao().observe().first())
     }
 
@@ -162,5 +165,17 @@ class BackupRepositoryTest {
 
         val settings = com.pilotothegreat.deencompanion.data.settings.SettingsRepository(to).settings.first()
         assertNotNull("the app still reads its settings", settings)
+    }
+
+    @Test fun afterAResetTheLegacyLanguageMigrationDoesNotSwitchAnEnglishUserToArabic() = runTest {
+        // The migration adopts "ar" for any store that has settings but no language, and it runs
+        // until its own flag is set. A reset wipes that flag, so the first setting written after the
+        // reset must not make the next start read the store as an old Arabic-by-default install.
+        val store = store("reset-language")
+        val settings = com.pilotothegreat.deencompanion.data.settings.SettingsRepository(store)
+        settings.migrateLegacyLanguage()
+        BackupRepository(store, db.bookmarkDao(), db.readingPlanDao()).reset()
+        store.edit { it[city] = "Muscat" }
+        assertNull(settings.migrateLegacyLanguage())
     }
 }

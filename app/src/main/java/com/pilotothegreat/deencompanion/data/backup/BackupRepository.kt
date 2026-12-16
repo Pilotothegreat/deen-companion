@@ -16,6 +16,7 @@ import com.pilotothegreat.deencompanion.data.db.BookmarkDao
 import com.pilotothegreat.deencompanion.data.db.BookmarkEntity
 import com.pilotothegreat.deencompanion.data.db.ReadingPlanDao
 import com.pilotothegreat.deencompanion.data.db.ReadingPlanEntity
+import com.pilotothegreat.deencompanion.data.settings.Keys
 import com.pilotothegreat.deencompanion.data.settings.toAppSettings
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
@@ -164,7 +165,13 @@ class BackupRepository(
 
     /** Back to a fresh install, without touching the Quran text or the downloaded recitation. */
     suspend fun reset() {
-        dataStore.edit { it.clear() }
+        // The language migration runs until its own flag is set and reads any store with settings but
+        // no language as an old Arabic-by-default install. Clearing the flag with everything else would
+        // switch an English user to Arabic on the next start, so it stays set.
+        dataStore.edit {
+            it.clear()
+            it[Keys.LANGUAGE_MIGRATED] = true
+        }
         readingPlan.clear()
         bookmarks.clear()
     }
