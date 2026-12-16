@@ -122,6 +122,19 @@ class OccasionsTest {
         assertFalse("the night of the 28th is even", "odd-night" in ids(maghrib27.plusMinutes(30)))
     }
 
+    @Test fun theOddNightIsTheSameNightWhetherOrNotTheDateTurnsAtMaghrib() {
+        // With the flip off the date is the civil one, so on the evening of the 26th the date says 26
+        // and the night that is beginning is the 27th. It must not shift by a night.
+        val ramadan26 = civilDateOf(Occasions.RAMADAN, 26)
+        val ramadan27 = ramadan26.plusDays(1)
+        val maghrib26 = DaySchedule.forDate(ramadan26, config).adhan.getValue(Prayer.MAGHRIB)
+        val maghrib27 = DaySchedule.forDate(ramadan27, config).adhan.getValue(Prayer.MAGHRIB)
+        assertTrue("the evening of the 26th begins the 27th", "odd-night" in ids(maghrib26.plusMinutes(30), flipAtMaghrib = false))
+        assertTrue("and runs past midnight", "odd-night" in ids(at(ramadan27, "01:00"), flipAtMaghrib = false))
+        assertFalse("not in the daytime", "odd-night" in ids(at(ramadan27, "13:00"), flipAtMaghrib = false))
+        assertFalse("the evening of the 27th begins the 28th", "odd-night" in ids(maghrib27.plusMinutes(30), flipAtMaghrib = false))
+    }
+
     @Test fun theTakbirOfTashriqRunsFromFajrOfArafahToAsrOfTheThirteenth() {
         val arafah = civilDateOf(Occasions.DHUL_HIJJAH, 9)
         val eve = arafah.minusDays(1)
