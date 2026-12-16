@@ -55,8 +55,27 @@ object RepeatPlan {
         }
     }
 
-    /** True once the unit being repeated has come round again, so the counter should reset. */
-    fun unitRestarted(step: PlaybackStep): Boolean = step is PlaybackStep.SeekTo
+    /**
+     * The repeat counter after [step]. Each lap of the unit being repeated adds one, and a plain advance
+     * inside that unit (the next ayah of a surah or range on its way round) leaves it alone: resetting
+     * there is what made a surah or range repeat run for ever. Leaving the unit starts the count again.
+     */
+    fun repeatsAfter(
+        step: PlaybackStep,
+        finished: Int,
+        lastIndex: Int,
+        mode: RepeatMode,
+        range: IntRange,
+        repeatsDone: Int,
+    ): Int {
+        if (step is PlaybackStep.SeekTo) return repeatsDone + 1
+        val unitEnd = when (mode) {
+            RepeatMode.SURAH -> lastIndex
+            RepeatMode.RANGE -> range.last
+            RepeatMode.AYAH, RepeatMode.OFF -> return 0
+        }
+        return if (step == PlaybackStep.Advance && finished < unitEnd) repeatsDone else 0
+    }
 
     private fun afterSurah(finished: Int, lastIndex: Int, continueToNextSurah: Boolean): PlaybackStep = when {
         finished < lastIndex -> PlaybackStep.Advance

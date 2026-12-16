@@ -118,6 +118,12 @@ object WidgetUpdater {
         runCatching { widget.updateAll(context) }.onFailure { Timber.w(it, "%s update failed", widget.javaClass.simpleName) }
     }
 
+    /** Redraws the placed widgets of one [kind] with everything loaded afresh, as [updateAll] does for all. */
+    internal suspend fun refresh(context: Context, kind: WidgetKind) {
+        val widget = kind.widget()
+        runCatching { widget.refreshAll(context) }.onFailure { Timber.w(it, "%s refresh failed", widget.javaClass.simpleName) }
+    }
+
     /** Redraws only the next-prayer widget, whose bar is the one thing that moves between prayers, and books the next step. */
     internal suspend fun moveTheBar(context: Context) {
         runCatching { NextPrayerWidget().refreshAll(context) }.onFailure { Timber.w(it, "NextPrayerWidget update failed") }

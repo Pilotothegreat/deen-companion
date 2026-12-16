@@ -59,11 +59,52 @@ class RepeatPlanTest {
         assertEquals(PlaybackStep.Stop, step(finished = 6, mode = RepeatMode.SURAH, repeatsDone = 2))
     }
 
-    @Test fun onlyASeekCountsAsARepeat() {
-        assertTrue(RepeatPlan.unitRestarted(PlaybackStep.SeekTo(0)))
-        assertFalse(RepeatPlan.unitRestarted(PlaybackStep.Advance))
-        assertFalse(RepeatPlan.unitRestarted(PlaybackStep.Stop))
-        assertFalse(RepeatPlan.unitRestarted(PlaybackStep.NextSurah))
+    /**
+     * Plays a 7-ayah surah the way QuranPlayer does: every finished ayah goes through onAyahFinished, and
+     * the counter is whatever repeatsAfter says. Returns how many times [probe] was heard, or -1 if the
+     * recitation never stopped.
+     */
+    private fun heard(mode: RepeatMode, count: Int, start: Int = 0, range: IntRange = 0..6, probe: Int = 0): Int {
+        var index = start
+        var done = 0
+        var heard = 0
+        repeat(1_000) {
+            if (index == probe) heard++
+            val step = RepeatPlan.onAyahFinished(index, 6, mode, count, done, range, continueToNextSurah = false)
+            done = RepeatPlan.repeatsAfter(step, index, 6, mode, range, done)
+            when (step) {
+                PlaybackStep.Advance -> index++
+                is PlaybackStep.SeekTo -> index = step.index
+                PlaybackStep.NextSurah, PlaybackStep.Stop -> return heard
+            }
+        }
+        return -1
+    }
+
+    @Test fun aSurahRepeatStopsAtTheChosenCount() {
+        assertEquals("three plays in all", 3, heard(RepeatMode.SURAH, count = 3, probe = 3))
+        assertEquals(1, heard(RepeatMode.SURAH, count = 1, probe = 0))
+    }
+
+    @Test fun aRangeRepeatStopsAtTheChosenCount() {
+        assertEquals(3, heard(RepeatMode.RANGE, count = 3, start = 2, range = 2..4, probe = 3))
+        // The ayahs after the range are heard once, when the loop is over.
+        assertEquals(1, heard(RepeatMode.RANGE, count = 3, start = 2, range = 2..4, probe = 6))
+    }
+
+    @Test fun anAyahRepeatStillStopsAtTheChosenCount() {
+        assertEquals(3, heard(RepeatMode.AYAH, count = 3, probe = 2))
+        // Every ayah is repeated in this mode, so every ayah is heard the same number of times.
+        assertEquals(3, heard(RepeatMode.AYAH, count = 3, probe = 4))
+    }
+
+    @Test fun theCounterSurvivesAPlainAdvanceInsideTheRepeatedUnit() {
+        assertEquals(1, RepeatPlan.repeatsAfter(PlaybackStep.Advance, 0, 6, RepeatMode.SURAH, 0..6, repeatsDone = 1))
+        assertEquals(1, RepeatPlan.repeatsAfter(PlaybackStep.Advance, 2, 6, RepeatMode.RANGE, 2..4, repeatsDone = 1))
+        // Leaving the unit, or turning repeat off, starts the count again.
+        assertEquals(0, RepeatPlan.repeatsAfter(PlaybackStep.Advance, 4, 6, RepeatMode.RANGE, 2..4, repeatsDone = 2))
+        assertEquals(0, RepeatPlan.repeatsAfter(PlaybackStep.Advance, 0, 6, RepeatMode.OFF, 0..6, repeatsDone = 1))
+        assertEquals(2, RepeatPlan.repeatsAfter(PlaybackStep.SeekTo(0), 6, 6, RepeatMode.SURAH, 0..6, repeatsDone = 1))
     }
 }
 
@@ -79,6 +120,7 @@ class KhatmaPlanTest {
         assertEquals(604, progress.pagesTotal)
         assertEquals(21, progress.pagesPerDay)
         assertEquals("day one already owes its share", 21, progress.targetPage)
+        assertEquals("and owes it once, not twice", 21, progress.pagesDueToday)
         assertEquals(29, progress.daysLeft)
         assertEquals(0, progress.pagesRead)
     }
@@ -104,13 +146,23 @@ class KhatmaPlanTest {
     }
 
     @Test fun fallingBehindAsksForTodaysShareAndTheShortfall() {
-        // Day three, nothing read since day one's 21 pages: 21 owed for today plus 21 missed.
+        // Day three, nothing read since day one's 21 pages: the plan stands at page 63 and 21 is read,
+        // so 42 are owed (today's 21 and the 21 missed). The target already includes today's share.
         val behind = plan(lastPage = 21)
         val progress = KhatmaPlan.progress(behind, start.plusDays(2))
         assertEquals(63, progress.targetPage)
         assertEquals(42, progress.pagesBehind)
-        assertEquals(63, progress.pagesDueToday)
+        assertEquals(42, progress.pagesDueToday)
         assertTrue(KhatmaPlan.needsReminder(behind, start.plusDays(2)))
+    }
+
+    @Test fun whatIsDueIsWhatIsMissingAgainstTheTarget() {
+        // Half of day one's share read: half is left.
+        assertEquals(11, KhatmaPlan.progress(plan(lastPage = 10), start).pagesDueToday)
+        // Day two begins with day one's share read: one share is due, not two.
+        assertEquals(21, KhatmaPlan.progress(plan(lastPage = 21), start.plusDays(1)).pagesDueToday)
+        // At the target there is nothing due.
+        assertEquals(0, KhatmaPlan.progress(plan(lastPage = 21), start).pagesDueToday)
     }
 
     @Test fun aFinishedKhatmaIsDoneAndSaysNothingMore() {
