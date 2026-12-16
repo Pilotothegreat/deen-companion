@@ -27,4 +27,11 @@ class HijriClockTest {
         assertEquals("with the flip off the civil date holds all evening", 8 to 29, day(maghrib.plusHours(3), false))
         assertEquals("and turns at midnight", 9 to 1, day(maghrib.plusHours(6), false))
     }
+
+    @Test fun whereThePrayerTimesCannotBeWorkedOutTheDateStillComes() {
+        // Murmansk in the first days of June has no twilight Isha for the library; the date must not depend on it.
+        val murmansk = PrayerConfig(68.9707, 33.0749, ZoneId.of("Europe/Moscow"), CalculationMethod.MWL, AsrSchool.STANDARD)
+        val at = LocalDate.of(2026, 1, 1).atTime(20, 0).atZone(murmansk.zone)
+        assertEquals(true, HijriClock.dateNow(at, murmansk, 0, true) != null)
+    }
 }

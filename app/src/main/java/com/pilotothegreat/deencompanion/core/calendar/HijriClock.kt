@@ -34,7 +34,11 @@ object HijriClock {
 
     /** The Hijri date in force now, for a screen that has only the settings: finds today's Maghrib itself. */
     fun dateNow(now: ZonedDateTime, config: PrayerConfig, adjustmentDays: Int, flipAtMaghrib: Boolean): HijrahDate? {
-        val maghrib = if (flipAtMaghrib) DaySchedule.forDate(now.toLocalDate(), config).adhan[Prayer.MAGHRIB] else null
+        // Far north in midsummer or midwinter the library can give no Maghrib at all. The date must not
+        // depend on it: fall back to the civil date rather than let a header or a widget throw.
+        val maghrib = if (flipAtMaghrib) {
+            runCatching { DaySchedule.forDate(now.toLocalDate(), config).adhan[Prayer.MAGHRIB] }.getOrNull()
+        } else null
         return dateAt(now, maghrib, adjustmentDays, flipAtMaghrib)
     }
 
