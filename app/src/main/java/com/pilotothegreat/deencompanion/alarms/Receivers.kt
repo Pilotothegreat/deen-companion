@@ -60,22 +60,26 @@ class PrayerAlarmReceiver : BroadcastReceiver(), KoinComponent {
         val kind = intent.getStringExtra(EXTRA_KIND)?.let { runCatching { AlarmKind.valueOf(it) }.getOrNull() }
         val scheduledAt = intent.getLongExtra(EXTRA_AT, 0L)
         launchAsync {
-            val current = settings.current()
-            // Alarms delivered long after their time (e.g. held while the device was off) are skipped.
-            // A progress nudge can be a few minutes late without harm; an adhan cannot.
-            val window = if (kind != null && kind in AlarmKind.progressCheckpoints) PROGRESS_STALE_MILLIS else STALE_AFTER_MILLIS
-            val onTime = System.currentTimeMillis() - scheduledAt < window
-            if (prayer != null && kind != null && onTime) {
-                when {
-                    kind.isAthkar -> if (current.athkarReminders) Notifications.showAthkar(context, current.appLanguage, kind)
-                    kind == AlarmKind.SILENCE_START -> QuietDuringPrayer.silence(context)
-                    kind == AlarmKind.SILENCE_END -> QuietDuringPrayer.restore(context)
-                    current.notificationsEnabled && prayer !in current.mutedPrayers ->
-                        onPrayerAlarm(context, current, kind, prayer, scheduledAt)
+            // The next alarms must be set even if showing this one throws, or none would follow it.
+            try {
+                val current = settings.current()
+                // Alarms delivered long after their time (e.g. held while the device was off) are skipped.
+                // A progress nudge can be a few minutes late without harm; an adhan cannot.
+                val window = if (kind != null && kind in AlarmKind.progressCheckpoints) PROGRESS_STALE_MILLIS else STALE_AFTER_MILLIS
+                val onTime = System.currentTimeMillis() - scheduledAt < window
+                if (prayer != null && kind != null && onTime) {
+                    when {
+                        kind.isAthkar -> if (current.athkarReminders) Notifications.showAthkar(context, current.appLanguage, kind)
+                        kind == AlarmKind.SILENCE_START -> QuietDuringPrayer.silence(context)
+                        kind == AlarmKind.SILENCE_END -> QuietDuringPrayer.restore(context)
+                        current.notificationsEnabled && prayer !in current.mutedPrayers ->
+                            onPrayerAlarm(context, current, kind, prayer, scheduledAt)
+                    }
                 }
+            } finally {
+                scheduler.reschedule()
+                WidgetUpdater.updateAll(context)
             }
-            scheduler.reschedule()
-            WidgetUpdater.updateAll(context)
         }
     }
 
@@ -202,9 +206,9 @@ class KhatmaReminderWorker(context: Context, params: WorkerParameters) : Corouti
 
     override suspend fun doWork(): Result {
         val plan = khatma.plan.first() ?: return Result.success()
-        val today = LocalDate.now()
-        if (!KhatmaPlan.needsReminder(plan, today)) return Result.success()
         val current = settings.current()
+        val today = LocalDate.now(current.zone)
+        if (!KhatmaPlan.needsReminder(plan, today)) return Result.success()
         // On an odd night of the last ten, a nudge about a reading plan can wait until morning. The
         // adhan still sounds and the athkar still arrive; this is the one notice that can afford to.
         if (holdsTonight(current)) return Result.success()

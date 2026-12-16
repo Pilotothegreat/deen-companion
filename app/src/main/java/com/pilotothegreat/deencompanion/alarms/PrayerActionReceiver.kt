@@ -8,12 +8,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
+import com.pilotothegreat.deencompanion.core.prayer.DaySchedule
 import com.pilotothegreat.deencompanion.core.prayer.Prayer
 import com.pilotothegreat.deencompanion.data.prayer.PrayerLogRepository
 import com.pilotothegreat.deencompanion.data.settings.SettingsRepository
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import java.time.LocalDate
 import java.time.ZonedDateTime
 
 /**
@@ -42,7 +42,9 @@ class PrayerActionReceiver : BroadcastReceiver(), KoinComponent {
                     manager.cancel(Notifications.prayerWindowId(prayer))
                     manager.cancel(Notifications.notificationId(AlarmKind.PRE_PRAYER, prayer))
                     cancelIqamaAndProgress(context, prayer)
-                    log.record(prayer, LocalDate.now(current.zone), System.currentTimeMillis())
+                    // The day the prayer belongs to: Isha tapped at 00:30 is the previous day's.
+                    val day = DaySchedule.forAlarm(ZonedDateTime.now(current.zone), prayer, current.prayerConfig).date
+                    log.record(prayer, day, System.currentTimeMillis())
                 }
                 ACTION_SNOOZE -> {
                     AdhanService.stop(context)
