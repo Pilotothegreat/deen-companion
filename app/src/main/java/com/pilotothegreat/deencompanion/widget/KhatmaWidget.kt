@@ -87,7 +87,7 @@ internal data class KhatmaWidgetState(
                     R.string.khatma_progress,
                     number(progress.pagesRead),
                     number(progress.pagesTotal),
-                    number(progress.daysLeft),
+                    res.resources.getQuantityString(R.plurals.days, progress.daysLeft, number(progress.daysLeft)),
                 ),
                 fraction = progress.fraction,
                 hasPlan = true,

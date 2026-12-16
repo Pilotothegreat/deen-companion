@@ -9,6 +9,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.height
 import com.pilotothegreat.deencompanion.ui.components.HeaderFrost
+import com.pilotothegreat.deencompanion.ui.components.HoldTopOnInsert
 import com.pilotothegreat.deencompanion.ui.components.rememberFrostReveal
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
@@ -142,7 +143,7 @@ fun QuranScreen(onOpenReader: (ReaderKey) -> Unit, viewModel: QuranViewModel = k
                 SearchField(
                     query = query,
                     onQueryChange = viewModel::onQueryChange,
-                    placeholder = stringResource(R.string.search_quran_hint),
+                    placeholder = stringResource(R.string.search_quran_hint, com.pilotothegreat.deencompanion.core.text.Numerals.localize("2:255", currentLocale())),
                     modifier = Modifier.padding(horizontal = Spacing.large, vertical = Spacing.small),
                 )
                 if (loaded != null && query.isBlank()) {
@@ -188,7 +189,10 @@ private fun SurahList(
     onStartKhatma: () -> Unit,
 ) {
     val locale = currentLocale()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    listState.HoldTopOnInsert()
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(start = Spacing.large, end = Spacing.large, top = Spacing.medium + LocalListTop.current, bottom = Spacing.xxlarge + LocalBottomBarPadding.current),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {

@@ -48,7 +48,7 @@
     <string name="khatma_end">End</string>
     <string name="khatma_complete">Finished. May it be accepted.</string>
     <string name="khatma_on_track">Today\'s reading is done · %1$s a day</string>
-    <string name="khatma_progress">%1$s of %2$s pages · %3$s days left</string>
+    <string name="khatma_progress">%1$s of %2$s pages · %3$s left</string>
     <plurals name="khatma_pages_due">
         <item quantity="one">%1$s page to read today</item>
         <item quantity="other">%1$s pages to read today</item>
@@ -82,10 +82,10 @@
     <string name="unmute_prayer">Turn on %1$s notifications</string>
     <string name="permission_location_title">Use your location</string>
     <string name="permission_location_body">Prayer times and the Qibla are calculated for where you are. Your location stays on this device.</string>
-    <string name="permission_notifications_title">Turn on prayer notifications</string>
-    <string name="permission_notifications_body">Get notified when each adhan and iqama time begins.</string>
-    <string name="permission_exact_title">Allow on-time alarms</string>
-    <string name="permission_exact_body">Without this permission, Android may deliver prayer notifications a few minutes late.</string>
+    <string name="permission_notifications_title">Notifications</string>
+    <string name="permission_notifications_body">Know when each adhan and iqama begins.</string>
+    <string name="permission_exact_title">On-time alarms</string>
+    <string name="permission_exact_body">Without it, Android can delay prayer alerts by a few minutes.</string>
     <string name="update_available_short">A new version is available</string>
     <string name="daily_inspiration">Daily inspiration</string>
     <string name="verse_of_the_day">Verse of the day</string>
@@ -104,7 +104,7 @@
     <string name="tasbih_dhikr_lailahaillallah">La ilaha illa Allah</string>
 
     <!-- Quran -->
-    <string name="search_quran_hint">Ayat al-Kursi, 2:255, patience…</string>
+    <string name="search_quran_hint">Ayat al-Kursi, %1$s, patience…</string>
     <string name="surahs">Surahs</string>
     <string name="ayahs">Ayahs</string>
     <string name="bookmarks">Bookmarks</string>
@@ -181,7 +181,10 @@
         <item quantity="one">%1$s hadith</item>
         <item quantity="other">%1$s hadiths</item>
     </plurals>
-    <string name="sample_hadiths">Sample of %1$s hadiths</string>
+    <plurals name="sample_hadiths">
+        <item quantity="one">Sample of %1$s hadith</item>
+        <item quantity="other">Sample of %1$s hadiths</item>
+    </plurals>
     <string name="download_collection">Download full collection</string>
     <string name="cancel_download">Cancel download</string>
     <string name="download_failed">Couldn\'t download %1$s. Check your connection.</string>
@@ -478,7 +481,7 @@
     <string name="reliability">Never miss an adhan</string>
     <string name="reliability_intro">Anything marked in red below will delay or silence your prayer alerts.</string>
     <string name="reliability_card_title">Alerts may not arrive</string>
-    <string name="reliability_card_body">Something on this phone will delay or silence the adhan. It takes a minute to put right.</string>
+    <string name="reliability_card_body">Something on this phone can delay or silence the adhan.</string>
     <string name="reliability_notifications">Notification permission</string>
     <string name="reliability_notifications_body">Without it Android drops every alert before it is shown.</string>
     <string name="reliability_exact">Exact alarms</string>

@@ -110,17 +110,34 @@ fun PermissionCard(
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
     ) {
-        Column(Modifier.padding(Spacing.xlarge), verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.large), verticalAlignment = Alignment.CenterVertically) {
+        if (secondaryActionLabel == null) {
+            // One action: a banner, text then the action on the same row. Stacked, this card was as tall as the sky
+            // card and pushed the prayer times below the fold for as long as the permission stayed ungranted.
+            Row(
+                Modifier.padding(start = Spacing.xlarge, top = Spacing.large, end = Spacing.large, bottom = Spacing.large),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.large),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Icon(icon, contentDescription = null)
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(body, style = MaterialTheme.typography.bodyMedium)
                 }
-            }
-            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                if (secondaryActionLabel != null) TextButton(onClick = onSecondaryAction) { Text(secondaryActionLabel) }
                 FilledTonalButton(onClick = onAction) { Text(actionLabel) }
+            }
+        } else {
+            Column(Modifier.padding(Spacing.xlarge), verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.large), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(icon, contentDescription = null)
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.hair)) {
+                        Text(title, style = MaterialTheme.typography.titleMedium)
+                        Text(body, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                    TextButton(onClick = onSecondaryAction) { Text(secondaryActionLabel) }
+                    FilledTonalButton(onClick = onAction) { Text(actionLabel) }
+                }
             }
         }
     }

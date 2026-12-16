@@ -211,7 +211,7 @@ private fun BookList(
                                 Text(pluralStringResource(R.plurals.hadith_count, book.hadithCount, Formatters.number(book.hadithCount, locale)))
                             // Nothing stored yet: the download button beside it already says so.
                             book.hadithCount == 0 -> Unit
-                            else -> Text(stringResource(R.string.sample_hadiths, Formatters.number(book.hadithCount, locale)))
+                            else -> Text(pluralStringResource(R.plurals.sample_hadiths, book.hadithCount, Formatters.number(book.hadithCount, locale)))
                         }
                     }
                 },
