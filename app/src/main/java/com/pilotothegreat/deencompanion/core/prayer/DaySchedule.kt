@@ -110,11 +110,18 @@ object DaySchedule {
         return PrayerSchedule(date, adhan, iqama, times.middleOfNight, times.lastThirdOfNight)
     }
 
-    /** A fixed iqama earlier than the adhan (e.g. long summer days) is moved to the adhan. */
+    /**
+     * A fixed iqama earlier than the adhan (e.g. long summer days) is moved to the adhan. A clock time
+     * means the nearest such time to the adhan, so Isha at 23:50 with an iqama at 00:05 is fifteen
+     * minutes later on the next civil day, and an Isha at 00:12 with an iqama at 23:30 is the evening
+     * before it (moved to the adhan), not the evening after.
+     */
     fun iqamaTime(adhan: ZonedDateTime, rule: IqamaRule): ZonedDateTime = when (rule) {
         is IqamaRule.Offset -> adhan.plusMinutes(rule.minutes.toLong())
         is IqamaRule.Fixed -> {
-            val fixed = adhan.with(rule.time)
+            val sameDay = adhan.with(rule.time)
+            val fixed = listOf(sameDay, sameDay.plusDays(1), sameDay.minusDays(1))
+                .minBy { kotlin.math.abs(java.time.Duration.between(adhan, it).toMillis()) }
             if (fixed.isBefore(adhan)) adhan else fixed
         }
     }
