@@ -6,6 +6,7 @@ PRAYER TIMES AND ALERTS
 • Standard or Hanafi Asr, per-prayer fine-tuning and high-latitude rules
 • Adhan and iqama notifications, with iqama as minutes after the adhan or a fixed time
 • The middle and last third of the night for qiyam
+• A real adhan with a voice for each prayer you can preview, a Fajr adhan of its own, and the dua after it
 
 ATHKAR
 • Morning and evening, after prayer, sleep and waking, and 31 everyday situations
@@ -15,7 +16,8 @@ ATHKAR
 
 QURAN
 • The 604-page Madinah mushaf in the King Fahd Complex's own text and script, set line for line like the print, with The Clear Quran translation
-• Search that ignores diacritics, bookmarks and continue reading
+• Tafsir on any ayah: al-Muyassar (offline), as-Sa'di, al-Jalalayn and Ibn Kathir
+• Search that ignores diacritics and finds words in their ordinary spelling, bookmarks and continue reading
 • Ayah-by-ayah recitation by Mishary Alafasy, Mahmoud Khalil Al-Husary or Abdul Basit, with repeat, speed and a sleep timer
 • Tap an ayah to hear it; press and hold for its translation, a bookmark, copy, share or repeat
 
@@ -30,6 +32,7 @@ WIDGETS
 AND MORE
 • Qibla compass with calibration help and the distance to Makkah
 • Offline search of about 11,600 cities in English and Arabic, with travel detection
+• A living sky on Today that follows the hours of the day
 • Material 3 Expressive design with dynamic colour and light, dark and pure-black themes
 • English and Arabic, with a full right-to-left layout
 
